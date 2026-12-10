@@ -1,7 +1,7 @@
 # HANDOFF
 
-branch: phase-12-widget
-step: 12 - widżet (zrobione); następny 13 - release dla testera
+branch: phase-13-release
+step: 13 - release dla testera (kod gotowy; czeka na klucz użytkownika i podpisany APK)
 updated: 2026-12-10
 
 ## Stan
@@ -17,6 +17,8 @@ updated: 2026-12-10
   podsumowanie przyszło o wybranej godzinie, następne od razu zaplanowane na jutro.
 - Krok 11: 177 testów, build i lint przechodzą, sprawdzone na emulatorze (szczegóły niżej).
 - Krok 12: 181 testów, build i lint przechodzą, widżet sprawdzony na emulatorze (szczegóły niżej).
+- Krok 13: 182 testy, build i lint przechodzą. Na emulatorze jest teraz wersja release (klucz testowy) z danymi
+  testera - przed instalacją debug trzeba ją odinstalować (inny podpis).
 - Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
   "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
@@ -35,9 +37,24 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Krok 13 - wersja release dla testera (gałąź `phase-13-release` od `phase-12-widget`): podpis kluczem właściciela
-(keystore poza repozytorium, hasło od użytkownika, ten sam klucz później do Google Play), podbicie wersji,
-APK + lista testów dla testera. Potem push gałęzi i jeden PR do `main`.
+Użytkownik uruchamia `.\scripts\create-release-key.ps1` (klucz i hasło tylko u niego, w `%USERPROFILE%\.syzygy\`).
+Potem `.\scripts\build-tester-release.ps1` -> `dist\Syzygy-0.9.0\` (APK + lista + dane testowe), sprawdzenie
+podpisanego APK na emulatorze, push gałęzi i jeden PR do `main` z `phase-13-release`.
+
+## Krok 13 - co jest gdzie (gałąź `phase-13-release`)
+
+- `app/build.gradle.kts`: wersja 0.9.0 (versionCode 2). Podpis release z pliku
+  `%USERPROFILE%\.syzygy\keystore.properties` (albo `-Psyzygy.signing=<plik>`); bez pliku release jest niepodpisany.
+- `scripts/create-release-key.ps1`: jednorazowo tworzy klucz RSA 4096 (alias `syzygy`, ważny 10000 dni) i plik
+  z hasłem (zapis odporny na znaki specjalne i polskie litery). Hasło nie przechodzi przez wiersz poleceń.
+- `scripts/build-tester-release.ps1`: testy + `assembleRelease`, sprawdzenie podpisu (`apksigner`), paczka
+  w `dist/` (w `.gitignore`).
+- `docs/tester/LISTA_TESTOW.md` (lista dla testera, wg kryteriów ze SPEC.md) i `docs/tester/syzygy-dane-testowe.json`
+  (dwa cykle po 20 min + kombinacja; `BackupCodecTest` pilnuje, że plik się wczytuje).
+- Release z R8 sprawdzony na emulatorze (tymczasowym kluczem testowym): import JSON v2, lista, kombinacje,
+  okna, wyszukiwanie, szczegóły, ustawienia, prośby o uprawnienia, alarmy - bez awarii.
+- Migracji 1 -> 2 tester nie sprawdzi (nie ma starej wersji) - pokrywa ją `MigrationTest` i test na emulatorze
+  z kroku 9.
 
 ## Krok 12 - co jest gdzie (gałąź `phase-12-widget`)
 

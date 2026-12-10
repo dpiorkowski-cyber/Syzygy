@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,12 +21,30 @@ android {
         applicationId = "pl.syzygy"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.9.0"
+    }
+
+    // The owner's release key lives outside the repository (scripts/create-release-key.ps1 creates it):
+    // %USERPROFILE%\.syzygy\keystore.properties points to the .jks file and holds its passwords.
+    // Without that file the release build is left unsigned.
+    val signingFile = providers.gradleProperty("syzygy.signing").orNull?.let(::file)
+        ?: file("${System.getProperty("user.home")}/.syzygy/keystore.properties")
+    if (signingFile.exists()) {
+        val signing = Properties().apply { signingFile.inputStream().use(::load) }
+        signingConfigs {
+            create("release") {
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

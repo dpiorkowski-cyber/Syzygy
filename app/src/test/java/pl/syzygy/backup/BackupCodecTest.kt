@@ -32,6 +32,16 @@ class BackupCodecTest {
         ),
     )
 
+    @Test
+    fun `the tester's sample data file is valid`() {
+        // Tests run with app/ as the working directory.
+        val text = java.io.File("../docs/tester/syzygy-dane-testowe.json").readText()
+        val decoded = BackupCodec.decode(text)
+        assertEquals(2, decoded.cycles.size)
+        assertEquals(1, decoded.combinations.size)
+        assertTrue(decoded.cycles.all { pl.syzygy.domain.validation.CycleValidator.validate(it).isEmpty() })
+    }
+
     private fun expectFailure(reason: BackupException.Reason, text: String) {
         val error = runCatching { BackupCodec.decode(text) }.exceptionOrNull()
         assertTrue("expected $reason, got $error", error is BackupException && error.reason == reason)

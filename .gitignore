@@ -22,6 +22,9 @@ captures/
 # UI screenshots
 screenshots/
 
+# Release APK for the tester (built locally, signed with the owner's key)
+dist/
+
 # OS
 .DS_Store
 Thumbs.db

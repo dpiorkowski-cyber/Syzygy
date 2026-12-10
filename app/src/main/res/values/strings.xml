@@ -417,7 +417,7 @@
   <string name="backup_error_newer">Ten plik pochodzi z nowszej wersji Syzygy. Zaktualizuj aplikację i spróbuj ponownie.</string>
   <string name="backup_error_io">Nie udało się odczytać ani zapisać pliku.</string>
   <string name="backup_mode_title">Jak zaimportować?</string>
-  <string name="backup_file_contains">Plik zawiera: %1$s, %2$s.</string>
+  <string name="backup_file_contains">Plik zawiera: %1$s.</string>
   <string name="backup_mode_append">Dołącz</string>
   <string name="backup_mode_append_hint">Dodaj do tego, co już masz. Cykle, które już są, zostaną pominięte.</string>
   <string name="backup_mode_replace">Zastąp wszystko</string>
