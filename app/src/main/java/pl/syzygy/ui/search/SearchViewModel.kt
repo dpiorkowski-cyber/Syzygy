@@ -47,7 +47,12 @@ class SearchViewModel @Inject constructor(
 
     private data class Query(val phaseId: String?, val time: SearchTime)
 
-    private val query = MutableStateFlow(Query(savedStateHandle.toRoute<SearchRoute>().phaseId, SearchTime.Now))
+    private val query = MutableStateFlow(
+        savedStateHandle.toRoute<SearchRoute>().let { route ->
+            val moment = route.at?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+            Query(route.phaseId, moment?.let(SearchTime::Moment) ?: SearchTime.Now)
+        },
+    )
 
     val state: StateFlow<SearchUiState> = combine(
         cycleRepository.observeActiveCycles(),

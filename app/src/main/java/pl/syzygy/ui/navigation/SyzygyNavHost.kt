@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,6 +29,7 @@ import pl.syzygy.R
 import pl.syzygy.ui.cycleform.CycleFormScreen
 import pl.syzygy.ui.cycles.CyclesScreen
 import pl.syzygy.ui.details.CycleDetailsScreen
+import pl.syzygy.ui.permissions.PermissionGate
 import pl.syzygy.ui.phases.PhasesScreen
 import pl.syzygy.ui.search.SearchScreen
 import pl.syzygy.ui.settings.SettingsScreen
@@ -50,11 +52,22 @@ private fun NavDestination?.isTopLevel(): Boolean =
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SyzygyNavHost() {
+fun SyzygyNavHost(deepLink: DeepLink? = null, onDeepLinkOpened: () -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val topLevel = destination.isTopLevel()
+
+    LaunchedEffect(deepLink) {
+        when (deepLink) {
+            null -> return@LaunchedEffect
+            is DeepLink.Search -> navController.navigate(SearchRoute(deepLink.phaseId, deepLink.at.toString()))
+            is DeepLink.Cycle -> navController.navigate(CycleDetailsRoute(deepLink.cycleId))
+        }
+        onDeepLinkOpened()
+    }
+
+    PermissionGate()
 
     Scaffold(
         // Full screens handle their own insets.

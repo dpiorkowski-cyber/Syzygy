@@ -2,6 +2,7 @@ package pl.syzygy.data.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -24,7 +25,17 @@ class SettingsRepository @Inject constructor(
             calendarHorizonWeeks = prefs[Keys.CALENDAR_HORIZON_WEEKS]
                 ?: Settings.DEFAULT_CALENDAR_HORIZON_WEEKS,
             calendarId = prefs[Keys.CALENDAR_ID],
+            notificationPermissionAsked = prefs[Keys.NOTIFICATION_PERMISSION_ASKED] ?: false,
+            exactAlarmPermissionAsked = prefs[Keys.EXACT_ALARM_PERMISSION_ASKED] ?: false,
         )
+    }
+
+    suspend fun markNotificationPermissionAsked() {
+        dataStore.edit { it[Keys.NOTIFICATION_PERMISSION_ASKED] = true }
+    }
+
+    suspend fun markExactAlarmPermissionAsked() {
+        dataStore.edit { it[Keys.EXACT_ALARM_PERMISSION_ASKED] = true }
     }
 
     suspend fun setTimelineWindow(window: TimelineWindow) {
@@ -45,6 +56,8 @@ class SettingsRepository @Inject constructor(
         val TIMELINE_WINDOW = stringPreferencesKey("timeline_window")
         val CALENDAR_HORIZON_WEEKS = intPreferencesKey("calendar_horizon_weeks")
         val CALENDAR_ID = longPreferencesKey("calendar_id")
+        val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
+        val EXACT_ALARM_PERMISSION_ASKED = booleanPreferencesKey("exact_alarm_permission_asked")
     }
 
     companion object {

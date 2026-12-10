@@ -187,10 +187,12 @@ private fun TimeField(
     onDay: () -> Unit,
     onRange: () -> Unit,
 ) {
+    // A moment from a notification is none of the three: no button is selected.
     val mode = when (time) {
         SearchTime.Now -> TimeMode.NOW
         is SearchTime.Day -> TimeMode.DAY
         is SearchTime.Range -> TimeMode.RANGE
+        is SearchTime.Moment -> null
     }
     val options = listOf(
         Triple(TimeMode.NOW, R.string.search_time_now, onNow),
@@ -212,12 +214,13 @@ private fun TimeField(
             Text(
                 when (time) {
                     SearchTime.Now -> stringResource(R.string.search_now_at, formatDateTime(now))
+                    is SearchTime.Moment -> stringResource(R.string.search_at, formatDateTime(time.at))
                     else -> rangeText(range.start, range.end)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            if (mode != TimeMode.NOW) {
+            if (mode == TimeMode.DAY || mode == TimeMode.RANGE) {
                 TextButton(onClick = if (mode == TimeMode.DAY) onDay else onRange) {
                     Text(stringResource(R.string.search_change_date))
                 }

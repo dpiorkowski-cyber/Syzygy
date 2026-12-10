@@ -21,6 +21,12 @@ class SearchTimeTest {
     }
 
     @Test
+    fun `moment is the given minute, whatever now is`() {
+        val moment = at(2026, 12, 12, 8, 0)
+        assertEquals(TimeInterval(moment, moment.plusMinutes(1)), SearchTime.Moment(moment).range(now))
+    }
+
+    @Test
     fun `day is the whole local day`() {
         val range = SearchTime.Day(LocalDate.of(2027, 2, 28)).range(now)
         assertEquals(TimeInterval(at(2027, 2, 28), at(2027, 3, 1)), range)

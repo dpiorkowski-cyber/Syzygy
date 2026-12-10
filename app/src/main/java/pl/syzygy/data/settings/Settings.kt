@@ -8,6 +8,10 @@ data class Settings(
     val calendarHorizonWeeks: Int = DEFAULT_CALENDAR_HORIZON_WEEKS,
     /** Id of the local "Syzygy" calendar, null when calendar export is off. */
     val calendarId: Long? = null,
+    /** The app already asked for the notification permission once (asked when first needed, not on start). */
+    val notificationPermissionAsked: Boolean = false,
+    /** The app already explained and offered the exact alarm permission once. */
+    val exactAlarmPermissionAsked: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_CALENDAR_HORIZON_WEEKS = 8

@@ -231,7 +231,55 @@
     <item quantity="many">i jeszcze %d przedziałów</item>
     <item quantity="other">i jeszcze %d przedziału</item>
   </plurals>
+  <string name="search_at">Moment z powiadomienia: %1$s</string>
 
-  <!-- Ekrany tymczasowe -->
-  <string name="placeholder_settings">Tu pojawią się ustawienia kalendarza, osi czasu i uprawnień.</string>
+  <!-- Powiadomienia -->
+  <string name="channel_entry_name">Wejście w fazę</string>
+  <string name="channel_entry_description">Gdy cykl wchodzi w fazę z włączonym powiadomieniem</string>
+  <string name="channel_overlap_name">Nakładanie faz</string>
+  <string name="channel_overlap_description">Gdy kilka cykli jest naraz w tej samej fazie</string>
+  <string name="notify_entry_lead">Cykl %1$s wchodzi w fazę %2$s za %3$s</string>
+  <string name="notify_entry_now">Cykl %1$s wchodzi teraz w fazę %2$s</string>
+  <plurals name="notify_overlap_lead">
+    <item quantity="one">%1$s: %2$d cykl naraz od %3$s (%4$s)</item>
+    <item quantity="few">%1$s: %2$d cykle naraz od %3$s (%4$s)</item>
+    <item quantity="many">%1$s: %2$d cykli naraz od %3$s (%4$s)</item>
+    <item quantity="other">%1$s: %2$d cyklu naraz od %3$s (%4$s)</item>
+  </plurals>
+  <plurals name="notify_overlap_now">
+    <item quantity="one">%1$s: %2$d cykl naraz od teraz (%3$s)</item>
+    <item quantity="few">%1$s: %2$d cykle naraz od teraz (%3$s)</item>
+    <item quantity="many">%1$s: %2$d cykli naraz od teraz (%3$s)</item>
+    <item quantity="other">%1$s: %2$d cyklu naraz od teraz (%3$s)</item>
+  </plurals>
+  <plurals name="notify_overlap_join">
+    <item quantity="one">%1$s: już %2$d cykl naraz (%3$s)</item>
+    <item quantity="few">%1$s: już %2$d cykle naraz (%3$s)</item>
+    <item quantity="many">%1$s: już %2$d cykli naraz (%3$s)</item>
+    <item quantity="other">%1$s: już %2$d cyklu naraz (%3$s)</item>
+  </plurals>
+  <string name="notify_when_today">dziś</string>
+  <string name="notify_when_today_time">dziś %1$s</string>
+  <string name="notify_when_tomorrow">jutra</string>
+  <string name="notify_when_tomorrow_time">jutra %1$s</string>
+
+  <!-- Uprawnienia -->
+  <string name="perm_exact_title">Dokładne alarmy</string>
+  <string name="perm_exact_text">Masz odcinki godzinowe z powiadomieniami. Żeby powiadomienia przychodziły co do minuty, Android wymaga zgody na dokładne alarmy. Bez niej mogą się spóźniać.</string>
+  <string name="perm_open_settings">Otwórz ustawienia</string>
+  <string name="perm_not_now">Nie teraz</string>
+
+  <!-- Ustawienia -->
+  <string name="settings_section_timeline">Oś czasu</string>
+  <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <string name="settings_section_permissions">Uprawnienia</string>
+  <string name="settings_notifications">Powiadomienia</string>
+  <string name="settings_notifications_off">Wyłączone - powiadomienia się nie pojawią</string>
+  <string name="settings_exact">Dokładne alarmy</string>
+  <string name="settings_exact_off">Wyłączone - powiadomienia godzinowe mogą się spóźniać</string>
+  <string name="settings_granted">Włączone</string>
+  <string name="settings_allow">Zezwól</string>
+  <string name="settings_battery">Oszczędzanie baterii</string>
+  <string name="settings_battery_text">Na niektórych telefonach (np. Xiaomi, Samsung, Huawei) oszczędzanie baterii opóźnia albo gubi alarmy. Jeśli powiadomienia nie przychodzą, wyłącz optymalizację baterii dla Syzygy.</string>
+  <string name="settings_battery_open">Otwórz ustawienia baterii</string>
 </resources>

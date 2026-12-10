@@ -15,6 +15,11 @@ sealed interface SearchTime {
         override fun range(now: LocalDateTime) = TimeInterval(now, now.plusMinutes(1))
     }
 
+    /** One given minute, e.g. the start of an overlap from a notification. */
+    data class Moment(val at: LocalDateTime) : SearchTime {
+        override fun range(now: LocalDateTime) = TimeInterval(at, at.plusMinutes(1))
+    }
+
     /** The whole local day. */
     data class Day(val date: LocalDate) : SearchTime {
         override fun range(now: LocalDateTime): TimeInterval {

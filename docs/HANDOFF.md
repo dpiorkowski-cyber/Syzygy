@@ -1,23 +1,48 @@
 # HANDOFF
 
-branch: phase-5-phases-search
-step: 5 - zakładka Fazy i wyszukiwanie (zrobione)
+branch: phase-6-notifications
+step: 6 - powiadomienia, uprawnienia, odbiorniki (zrobione)
 updated: 2026-12-10
 
 ## Stan
 
-- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-4-main-screen` -> `phase-5-phases-search`.
+- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-5-phases-search` -> `phase-6-notifications`.
   Nic nie jest jeszcze zmergowane do `main`.
-- Krok 5: 107 testów, `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze: licznik "N cykli teraz"
-  na zakładce Fazy, wyszukiwanie z trzech wejść (chip w pasku "Teraz", licznik na zakładce Fazy, lupa na górnym
-  pasku), tryby teraz / dzień / zakres, cykl z jedną fazą ("cały czas w tej fazie").
-- Na emulatorze cykl "Sen" ma teraz fazę Szczyt (zmienione do testu nakładań).
+- Krok 6: 119 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: prośba o powiadomienia
+  przy pierwszym włączeniu flagi fazy, dialog o dokładnych alarmach po pierwszym odcinku godzinowym, powiadomienie
+  o wejściu w fazę punktualnie (alarm dokładny), dotknięcie otwiera szczegóły cyklu, alarmy wracają po restarcie
+  telefonu, wyciszenie cyklu anuluje alarmy, ekran Ustawień ze stanem uprawnień.
+- NIE sprawdzone na emulatorze (tylko testy jednostkowe planera): powiadomienie o nakładaniu i jego dotknięcie
+  (wyszukiwanie z momentem), zmiana strefy / czasu.
+- Na emulatorze: cykl "Sen" ma fazę Szczyt, faza Regeneracja ma powiadomienie o wejściu, cykl "Test" (4 min) jest
+  wyciszony.
 
 ## Następny krok
 
-Krok 6: planer powiadomień (AlarmManager, stabilne identyfikatory, dokładne alarmy tylko dla odcinków godzinowych),
-uprawnienia `POST_NOTIFICATIONS` / `SCHEDULE_EXACT_ALARM` proszone przy pierwszej potrzebie (flaga w
-`PhaseEditorDialog`), odbiorniki restartu, zmiany czasu i strefy, kanały.
+Krok 7: eksport do kalendarza "Syzygy" (CalendarContract), horyzont w tygodniach z ustawień, uprawnienia
+`READ_CALENDAR` / `WRITE_CALENDAR` przy włączeniu eksportu, tabela `CalendarEntry` w `calendar.db`.
+
+## Krok 6 - co jest gdzie
+
+- `domain/notify/NotificationPlanner`: czysta logika. Zdarzenia na 7 dni: wejście w fazę (wyprzedzenie + moment,
+  kolejne odcinki tej samej fazy = jedno wejście), nakładanie (wyprzedzenie + moment + aktualizacja, gdy dołącza
+  cykl; epizody, które zaczęły się ponad 31 dni temu, są pomijane). Stały `key` na alarm, `notificationKey` na
+  powiadomienie (zastępowanie zamiast dublowania). `needsExactAlarms` - czy jest odcinek godzinowy z powiadomieniem.
+- `notify/`: `NotificationChannels` (2 kanały), `NotificationTexts` (treści ze SPEC.md), `AlarmScheduler` (klucz w
+  `data` intencji, lista ustawionych kluczy w `noBackupFilesDir`, stare są anulowane; bez zgody na dokładne alarmy
+  -> niedokładne), `AlarmReceiver`, `RescheduleReceiver` (restart, zmiana czasu/strefy, aktualizacja aplikacji,
+  zmiana zgody na dokładne alarmy), `RescheduleWorker` (Hilt + WorkManager, uruchamiany od razu albo codziennie),
+  `NotificationSync` (każda zmiana cykli/faz -> planowanie), `NotificationScheduler`, `Permissions`.
+- **Limit 200 alarmów:** Android pozwala na ok. 500 alarmów na aplikację. Bardzo krótkie cykle (np. 4 min) dałyby
+  tysiące w 7 dni, więc planowane jest 200 najbliższych, a ostatni z nich po zadziałaniu planuje od nowa.
+- `ui/permissions/PermissionGate`: prośby w momencie pierwszej potrzeby, każda raz (flagi w DataStore);
+  potem z ekranu Ustawień. `ui/navigation/DeepLink`: dotknięcie powiadomienia (nakładanie -> wyszukiwanie
+  z momentem `SearchTime.Moment`, wejście -> szczegóły cyklu).
+- **Uprawnienia WorkManagera:** biblioteka sama dodawała `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`
+  (było tak od kroku 1). Usunięte w manifeście (`tools:node="remove"`), bo nie ma ich na liście z CLAUDE.md i nie są
+  potrzebne (bez ograniczeń sieci, bez usług pierwszoplanowych). W scalonym manifeście zostaje jeszcze
+  `pl.syzygy.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` - wewnętrzne uprawnienie androidx dostępne tylko dla samej
+  aplikacji (poziom signature), nie widać go w systemie.
 
 ## Krok 5 - co jest gdzie
 

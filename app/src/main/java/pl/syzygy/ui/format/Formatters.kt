@@ -1,6 +1,8 @@
 package pl.syzygy.ui.format
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import pl.syzygy.R
 import java.time.LocalDate
@@ -44,15 +46,18 @@ fun rangeText(start: LocalDateTime, end: LocalDateTime): String {
 
 /** Duration as "6 d 3 godz. 20 min" (zero parts are skipped). */
 @Composable
-fun durationText(minutes: Long): String {
-    if (minutes <= 0) return stringResource(R.string.duration_zero)
+fun durationText(minutes: Long): String = formatDuration(LocalResources.current, minutes)
+
+/** [durationText] outside Compose (notifications). */
+fun formatDuration(resources: Resources, minutes: Long): String {
+    if (minutes <= 0) return resources.getString(R.string.duration_zero)
     val days = minutes / DurationUnit.DAYS.minutes
     val hours = minutes % DurationUnit.DAYS.minutes / DurationUnit.HOURS.minutes
     val mins = minutes % DurationUnit.HOURS.minutes
     return listOfNotNull(
-        days.takeIf { it > 0 }?.let { stringResource(R.string.duration_days, it) },
-        hours.takeIf { it > 0 }?.let { stringResource(R.string.duration_hours, it) },
-        mins.takeIf { it > 0 }?.let { stringResource(R.string.duration_minutes, it) },
+        days.takeIf { it > 0 }?.let { resources.getString(R.string.duration_days, it) },
+        hours.takeIf { it > 0 }?.let { resources.getString(R.string.duration_hours, it) },
+        mins.takeIf { it > 0 }?.let { resources.getString(R.string.duration_minutes, it) },
     ).joinToString(" ")
 }
 
