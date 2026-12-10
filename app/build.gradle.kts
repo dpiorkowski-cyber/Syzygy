@@ -51,6 +51,8 @@ android {
     }
 
     testOptions {
+        // Robolectric needs the app's resources and manifest.
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
             // Unusual default zone (UTC+14): a test that silently depends on the computer's zone fails here.
             it.systemProperty("user.timezone", "Pacific/Kiritimati")
@@ -94,4 +96,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

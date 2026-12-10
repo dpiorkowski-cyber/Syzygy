@@ -8,7 +8,7 @@ updated: 2026-12-10
 
 - Gałęzie idą łańcuchem: `phase-1-skeleton` -> `phase-2-time-engine` -> `phase-3-phases-and-form`.
   Nic nie jest jeszcze zmergowane do `main`.
-- Krok 3: 81 testów, `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze (zrzuty w `screenshots/`,
+- Krok 3: 93 testy (w tym 12 testów repozytoriów na Room w pamięci), `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze (zrzuty w `screenshots/`,
   poza gitem): dodawanie/edycja/usuwanie faz z zastępstwem, formularz cyklu stałego i kalendarzowego, tworzenie fazy
   z formularza, podgląd osi, walidacja blokuje zapis, edycja istniejącego cyklu.
 
@@ -67,8 +67,9 @@ Obecny `ui/cycles/CyclesScreen` to tymczasowa lista do zastąpienia. `TimelineBa
 - **Ikony faz to emoji** (`PhaseStyle.icons`), pole `icon` przechowuje sam znak.
 - **Uprawnienie powiadomień** (krok 6) trzeba będzie prosić przy pierwszym zaznaczeniu flagi powiadomień
   w `PhaseEditorDialog`.
-- **Testy repozytoriów na Room w pamięci** (`SPEC.md`) wymagają Robolectric albo testów na emulatorze - nowa
-  zależność, czeka na decyzję użytkownika. Na razie testowane: mapowanie encji i cała logika formularzy.
+- **Testy repozytoriów:** Robolectric (wybór użytkownika, wariant A) + `androidx.test:core`, tylko w testach.
+  Baza Room w pamięci (`data/repository/InMemoryDb.kt`), działa w zwykłym `testDebugUnitTest` bez emulatora.
+  `src/test/resources/robolectric.properties` ustawia zwykłe `Application` zamiast klasy z Hilt.
 - **Testy** zawsze w strefie `Pacific/Kiritimati` (UTC+14, ustawione w `app/build.gradle.kts`), żeby wyłapać
   zależność od strefy komputera.
 
@@ -83,4 +84,4 @@ Obecny `ui/cycles/CyclesScreen` to tymczasowa lista do zastąpienia. `TimelineBa
 
 ## Blokery
 
-Decyzja: Robolectric (testy Room w pamięci w `testDebugUnitTest`) czy testy na emulatorze (`androidTest`).
+Brak.

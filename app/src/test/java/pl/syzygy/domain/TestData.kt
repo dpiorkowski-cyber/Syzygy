@@ -35,7 +35,8 @@ fun seg(
     id: String = "s${++segmentCounter}",
 ) = Segment(id = id, phaseId = phaseId, durationMin = durationMin, allDay = allDay, fillsRest = fillsRest)
 
-fun rest(phaseId: String, allDay: Boolean = false) = seg(phaseId, allDay = allDay, fillsRest = true)
+fun rest(phaseId: String, allDay: Boolean = false, id: String = "s${++segmentCounter}") =
+    seg(phaseId, allDay = allDay, fillsRest = true, id = id)
 
 fun fixed(
     id: String,
