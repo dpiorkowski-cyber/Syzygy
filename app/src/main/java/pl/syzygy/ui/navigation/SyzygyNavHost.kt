@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import pl.syzygy.R
 import pl.syzygy.ui.cycleform.CycleFormScreen
 import pl.syzygy.ui.cycles.CyclesScreen
+import pl.syzygy.ui.details.CycleDetailsScreen
 import pl.syzygy.ui.phases.PhasesScreen
 import pl.syzygy.ui.settings.SettingsScreen
 
@@ -98,7 +99,21 @@ fun SyzygyNavHost() {
             composable<CyclesRoute> {
                 CyclesScreen(
                     onAddCycle = { navController.navigate(CycleFormRoute()) },
-                    onEditCycle = { id -> navController.navigate(CycleFormRoute(id)) },
+                    onOpenCycle = { id -> navController.navigate(CycleDetailsRoute(id)) },
+                    // Search with a phase preselected arrives in step 5; for now the Phases tab.
+                    onOpenOverlap = {
+                        navController.navigate(PhasesRoute) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            composable<CycleDetailsRoute> {
+                CycleDetailsScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id -> navController.navigate(CycleFormRoute(id)) },
                 )
             }
             composable<PhasesRoute> { PhasesScreen() }

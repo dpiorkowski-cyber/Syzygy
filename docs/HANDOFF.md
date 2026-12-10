@@ -1,23 +1,33 @@
 # HANDOFF
 
-branch: phase-3-phases-and-form
-step: 3 - katalog faz i formularz cyklu (zrobione, czeka na "dalej")
+branch: phase-4-main-screen
+step: 4 - ekran główny i szczegóły cyklu (zrobione)
 updated: 2026-12-10
 
 ## Stan
 
-- Gałęzie idą łańcuchem: `phase-1-skeleton` -> `phase-2-time-engine` -> `phase-3-phases-and-form`.
+- Gałęzie idą łańcuchem: `phase-1-skeleton` -> `phase-2-time-engine` -> `phase-3-phases-and-form` -> `phase-4-main-screen`.
   Nic nie jest jeszcze zmergowane do `main`.
-- Krok 3: 93 testy (w tym 12 testów repozytoriów na Room w pamięci), `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze (zrzuty w `screenshots/`,
-  poza gitem): dodawanie/edycja/usuwanie faz z zastępstwem, formularz cyklu stałego i kalendarzowego, tworzenie fazy
-  z formularza, podgląd osi, walidacja blokuje zapis, edycja istniejącego cyklu.
+- Krok 4: 100 testów, `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze: pasek "Teraz" z chipem
+  nakładania, przełącznik tydzień/miesiąc/rok, linia "teraz" przez listę, przeciąganie (kolejność przetrwa restart),
+  szczegóły cyklu, wyciszenie (baner), archiwizacja i przywracanie (sekcja "Zarchiwizowane"), edycja ze szczegółów.
 
 ## Następny krok
 
-Krok 4: ekran główny (lista cykli z bieżącą fazą i czasem do zmiany, mini oś we wspólnym oknie tydzień/miesiąc/rok
-z linią "teraz", pasek "Teraz" z nakładaniami, przycisk dodania, zmiana kolejności przeciąganiem) i szczegóły cyklu
-(pełna oś okresu ze znacznikiem "teraz", odcinki, najbliższe zmiany, edycja, wyciszenie, archiwizacja).
-Obecny `ui/cycles/CyclesScreen` to tymczasowa lista do zastąpienia. `TimelineBar` jest gotowy do ponownego użycia.
+Krok 5: zakładka Fazy z liczbą cykli w danej fazie teraz oraz ekran wyszukiwania (faza + teraz/dzień/zakres,
+przedziały i następne wejście). Podpiąć `onOpenOverlap` w `SyzygyNavHost` (chip w pasku "Teraz") do wyszukiwania
+z wybraną fazą - teraz tymczasowo otwiera zakładkę Fazy.
+
+## Krok 4 - co jest gdzie
+
+- `domain/time/CycleStatus.kt`: `CycleStatusCalculator.status` (bieżące wystąpienie, następna zmiana fazy, odliczanie
+  do startu), `upcomingChanges` (pomija kolejne odcinki tej samej fazy), `periodAt`.
+- `ui/common/NowTicker.kt`: `Clock.minuteTicker()` - "teraz" odświeżane co pełną minutę.
+- `ui/cycles/`: `TimelineWindows.kt` (okna: tydzień = 1 dzień wstecz + 7, miesiąc = 3 + 30, rok = 30 + 365),
+  `CyclesViewModel` (wybór okna na ekranie nadpisuje domyślne z ustawień do końca życia ekranu), `CyclesScreen`.
+- `ui/details/`: `CycleDetailsViewModel` + `CycleDetailsScreen` (podsumowanie, banery, "Teraz" do końca fazy,
+  oś okresu, odcinki, 5 najbliższych zmian, menu: wycisz / archiwizuj).
+- Eksport pojedynczego cyklu do JSON (akcja ze `SPEC.md` w szczegółach) dojdzie w kroku 8.
 
 ## Krok 3 - co jest gdzie
 

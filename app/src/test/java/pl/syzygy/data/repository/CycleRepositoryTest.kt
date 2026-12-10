@@ -80,6 +80,24 @@ class CycleRepositoryTest {
     }
 
     @Test
+    fun `reorder, mute, archive and restore`() = runTest {
+        listOf("x", "y", "z").forEach { cycles.save(fixed(it, at(2026, 12, 1), DAY, rest("A"))) }
+
+        cycles.reorder(listOf("z", "x", "y"))
+        assertEquals(listOf("z", "x", "y"), cycles.observeActiveCycles().first().map { it.id })
+
+        cycles.setNotificationsEnabled("x", false)
+        assertEquals(false, cycles.observeCycle("x").first()!!.notificationsEnabled)
+
+        cycles.setArchived("z", true)
+        assertEquals(listOf("x", "y"), cycles.observeActiveCycles().first().map { it.id })
+        assertEquals(listOf("z"), cycles.observeArchivedCycles().first().map { it.id })
+
+        cycles.setArchived("z", false) // restored at the end
+        assertEquals(listOf("x", "y", "z"), cycles.observeActiveCycles().first().map { it.id })
+    }
+
+    @Test
     fun `deleting a cycle deletes its segments`() = runTest {
         cycles.save(fixed("c", at(2026, 12, 1), DAY, seg("A", HOUR), rest("B")))
         db.cycleDao().delete(db.cycleDao().getById("c")!!)

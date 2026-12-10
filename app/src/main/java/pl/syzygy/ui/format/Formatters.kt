@@ -49,6 +49,14 @@ fun durationText(minutes: Long): String {
     ).joinToString(" ")
 }
 
+/** Time until something, rounded for a glance: "3 d 4 godz.", "5 godz. 20 min", "12 min", "< 1 min". */
+@Composable
+fun untilText(minutes: Long): String = when {
+    minutes < 1 -> stringResource(R.string.duration_less_than_minute)
+    minutes >= DurationUnit.DAYS.minutes -> durationText(minutes - minutes % DurationUnit.HOURS.minutes)
+    else -> durationText(minutes)
+}
+
 @Composable
 fun unitLabel(unit: DurationUnit): String = stringResource(
     when (unit) {

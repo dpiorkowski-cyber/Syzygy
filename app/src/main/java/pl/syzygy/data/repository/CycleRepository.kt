@@ -22,7 +22,28 @@ class CycleRepository @Inject constructor(
     fun observeActiveCycles(): Flow<List<Cycle>> =
         cycleDao.observeActiveWithSegments().map { list -> list.map { it.toDomain() } }
 
+    /** Archived cycles, hidden from the main list until restored. */
+    fun observeArchivedCycles(): Flow<List<Cycle>> =
+        cycleDao.observeArchivedWithSegments().map { list -> list.map { it.toDomain() } }
+
+    fun observeCycle(id: String): Flow<Cycle?> = cycleDao.observeWithSegments(id).map { it?.toDomain() }
+
     suspend fun getCycle(id: String): Cycle? = cycleDao.getWithSegments(id)?.toDomain()
+
+    /** Saves the order of the main list: [orderedIds] from top to bottom. */
+    suspend fun reorder(orderedIds: List<String>) = db.withTransaction {
+        orderedIds.forEachIndexed { index, id -> cycleDao.updateSortOrder(id, index) }
+    }
+
+    /** Archiving puts a restored cycle at the end of the list. */
+    suspend fun setArchived(id: String, archived: Boolean) = db.withTransaction {
+        if (!archived) cycleDao.updateSortOrder(id, cycleDao.maxSortOrder() + 1)
+        cycleDao.updateArchived(id, archived)
+    }
+
+    /** Off = the cycle is muted for both phase entries and overlaps. */
+    suspend fun setNotificationsEnabled(id: String, enabled: Boolean) =
+        cycleDao.updateNotificationsEnabled(id, enabled)
 
     /**
      * Saves a cycle with its segments in one transaction. A new cycle goes to the end of the list.

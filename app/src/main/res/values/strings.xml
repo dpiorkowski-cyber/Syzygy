@@ -144,6 +144,55 @@
   <string name="phase_delete_no_candidates">Faza jest używana w cyklach, a nie ma innej fazy, która mogłaby ją zastąpić. Najpierw dodaj inną fazę.</string>
   <string name="phase_delete_replace_and_delete">Zastąp i usuń</string>
 
+  <string name="duration_less_than_minute">&lt; 1 min</string>
+
+  <!-- Ekran główny -->
+  <string name="now_bar_title">Teraz</string>
+  <string name="now_bar_empty">Żadne cykle nie nakładają się teraz w tej samej fazie.</string>
+  <plurals name="now_bar_overlap">
+    <item quantity="one">%1$s · %2$d cykl</item>
+    <item quantity="few">%1$s · %2$d cykle</item>
+    <item quantity="many">%1$s · %2$d cykli</item>
+    <item quantity="other">%1$s · %2$d cyklu</item>
+  </plurals>
+  <string name="window_week">Tydzień</string>
+  <string name="window_month">Miesiąc</string>
+  <string name="window_year">Rok</string>
+  <string name="cycle_status_phase_until">%1$s · zmiana za %2$s: %3$s</string>
+  <string name="cycle_status_phase">%1$s</string>
+  <string name="cycle_status_not_started">Startuje za %1$s</string>
+  <string name="cycle_status_no_phase">Brak bieżącej fazy</string>
+  <string name="cycle_muted">Powiadomienia wyciszone</string>
+  <string name="action_reorder">Przeciągnij, żeby zmienić kolejność</string>
+  <plurals name="archived_section">
+    <item quantity="one">Zarchiwizowany (%d)</item>
+    <item quantity="few">Zarchiwizowane (%d)</item>
+    <item quantity="many">Zarchiwizowane (%d)</item>
+    <item quantity="other">Zarchiwizowane (%d)</item>
+  </plurals>
+
+  <!-- Szczegóły cyklu -->
+  <string name="action_edit">Edytuj</string>
+  <string name="action_more">Więcej</string>
+  <string name="action_mute">Wycisz powiadomienia</string>
+  <string name="action_unmute">Włącz powiadomienia</string>
+  <string name="action_archive">Archiwizuj</string>
+  <string name="action_restore">Przywróć z archiwum</string>
+  <string name="details_muted_banner">Powiadomienia tego cyklu są wyciszone. Cykl nie liczy się też do nakładań.</string>
+  <string name="details_archived_banner">Cykl jest w archiwum i nie pojawia się na liście ani w nakładaniach.</string>
+  <string name="details_now">Teraz</string>
+  <string name="details_current_until">do %1$s (za %2$s)</string>
+  <string name="details_starts">Startuje %1$s (za %2$s)</string>
+  <string name="details_period_current">Bieżący okres</string>
+  <string name="details_period_first">Pierwszy okres</string>
+  <string name="details_segments">Odcinki</string>
+  <string name="details_segment_rest">reszta okresu</string>
+  <string name="details_segment_all_day">%1$s · cały dzień</string>
+  <string name="details_upcoming">Najbliższe zmiany faz</string>
+  <string name="details_upcoming_none">Ten cykl ma tylko jedną fazę, więc nie zmienia faz.</string>
+  <string name="details_change_in">za %1$s</string>
+  <string name="details_not_found">Nie ma takiego cyklu.</string>
+
   <!-- Ekrany tymczasowe -->
   <string name="placeholder_settings">Tu pojawią się ustawienia kalendarza, osi czasu i uprawnień.</string>
 </resources>

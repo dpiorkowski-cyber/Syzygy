@@ -33,6 +33,19 @@ interface CycleDao {
     @Query("SELECT COALESCE(MAX(sort_order), -1) FROM cycle")
     suspend fun maxSortOrder(): Int
 
+    @Transaction
+    @Query("SELECT * FROM cycle WHERE archived = 1 ORDER BY sort_order, name COLLATE NOCASE")
+    fun observeArchivedWithSegments(): Flow<List<CycleWithSegments>>
+
+    @Query("UPDATE cycle SET sort_order = :sortOrder WHERE id = :id")
+    suspend fun updateSortOrder(id: String, sortOrder: Int)
+
+    @Query("UPDATE cycle SET archived = :archived WHERE id = :id")
+    suspend fun updateArchived(id: String, archived: Boolean)
+
+    @Query("UPDATE cycle SET notifications_enabled = :enabled WHERE id = :id")
+    suspend fun updateNotificationsEnabled(id: String, enabled: Boolean)
+
     @Upsert
     suspend fun upsert(cycle: CycleEntity)
 
