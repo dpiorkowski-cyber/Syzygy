@@ -1,7 +1,7 @@
 # HANDOFF
 
-branch: phase-10-summary
-step: 10 - dzienne podsumowanie (zrobione); następny 11 - start cyklu z kalendarza
+branch: phase-11-calendar-start
+step: 11 - start cyklu z kalendarza (zrobione); następny 12 - widżet
 updated: 2026-12-10
 
 ## Stan
@@ -15,6 +15,7 @@ updated: 2026-12-10
 - Krok 9, dalej: powiadomienie kombinacji przyszło punktualnie, dotknięcie otwiera ekran okien z momentem.
 - Krok 10: 173 testy, build i lint przechodzą. Na emulatorze: sekcja w Ustawieniach, wybór godziny,
   podsumowanie przyszło o wybranej godzinie, następne od razu zaplanowane na jutro.
+- Krok 11: 177 testów, build i lint przechodzą, sprawdzone na emulatorze (szczegóły niżej).
 - Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
   "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
@@ -33,9 +34,23 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Krok 11 - "Start z kalendarza" w formularzu cyklu stałego (gałąź `phase-11-calendar-start` od `phase-10-summary`):
-`READ_CALENDAR` proszone przy pierwszym użyciu, wydarzenia ze wszystkich kalendarzy poza "Syzygy", +-90 dni,
-pole wyszukiwania, wydarzenie całodniowe = północ. Potem 12 (widżet) i 13 (release dla testera).
+Krok 12 - widżet (gałąź `phase-12-widget` od `phase-11-calendar-start`): `AppWidgetProvider` + RemoteViews,
+pasek "Teraz" (nakładania i aktywne kombinacje) i bieżąca faza z czasem do zmiany dla pierwszych cykli z listy.
+Odświeżanie: po zmianie danych, przy najbliższej zmianie fazy (niedokładny alarm), `updatePeriodMillis` 30 min.
+Dotknięcie otwiera aplikację. Potem 13 (release dla testera).
+
+## Krok 11 - co jest gdzie (gałąź `phase-11-calendar-start`)
+
+- `domain/calendar/PhoneEvents`: `localStart` (wydarzenie całodniowe = północ jego dnia, czytane w UTC jak
+  w CalendarContract; inne w strefie telefonu), `search` (bez względu na wielkość liter, najbliższe "teraz"
+  najpierw, ta sama nazwa o tej samej godzinie w dwóch kalendarzach - raz).
+- `calendar/PhoneCalendarReader`: `CalendarContract.Instances` (rozwija wydarzenia powtarzające się),
+  +-90 dni, bez kalendarza "Syzygy" (konto LOCAL).
+- UI: przycisk "Start z kalendarza" pod startem cyklu stałego, `READ_CALENDAR` proszone przy pierwszym kliknięciu,
+  po odmowie komunikat. `ui/cycleform/CalendarStartDialog` (wyszukiwanie + lista).
+- Na emulatorze: kalendarz testowy "Domowy" (konto Test/LOCAL) z wydarzeniami "Pierwszy dzień cyklu",
+  "Urlop" (całodniowe), "Trening". Sprawdzone: lista, wyszukiwanie, wybór całodniowego (00:00) i z godziną,
+  odmowa zgody.
 
 ## Krok 10 - co jest gdzie (gałąź `phase-10-summary`)
 

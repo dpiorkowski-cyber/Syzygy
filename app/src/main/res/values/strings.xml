@@ -345,6 +345,16 @@
   <!-- Ustawienia -->
   <string name="settings_section_timeline">Oś czasu</string>
   <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <!-- Start z kalendarza -->
+  <string name="calendar_start_action">Start z kalendarza</string>
+  <string name="calendar_start_title">Wydarzenie z kalendarza</string>
+  <string name="calendar_start_search">Szukaj wydarzenia</string>
+  <string name="calendar_start_none">Brak wydarzeń w kalendarzach telefonu w ciągu 90 dni wstecz i naprzód.</string>
+  <string name="calendar_start_no_match">Żadne wydarzenie nie pasuje do wyszukiwania.</string>
+  <string name="calendar_start_untitled">(bez tytułu)</string>
+  <string name="calendar_start_all_day">%1$s, cały dzień</string>
+  <string name="calendar_start_denied">Bez dostępu do kalendarza nie da się wybrać wydarzenia. Możesz go przyznać w ustawieniach aplikacji.</string>
+
   <string name="settings_section_summary">Podsumowanie dnia</string>
   <string name="settings_summary">Dzienne podsumowanie</string>
   <string name="settings_summary_off">Wyłączone. Zwykłe powiadomienia działają niezależnie.</string>

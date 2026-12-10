@@ -1,6 +1,12 @@
 package pl.syzygy.ui.cycleform
 
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import pl.syzygy.calendar.PhoneCalendarReader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -156,6 +162,13 @@ private fun NameField(draft: CycleDraft, errors: List<FormError>, viewModel: Cyc
 private fun TimeFields(draft: CycleDraft, viewModel: CycleFormViewModel) {
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showCalendarPicker by remember { mutableStateOf(false) }
+    var calendarDenied by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    // READ_CALENDAR is asked the first time the user wants a start from the calendar (CLAUDE.md).
+    val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) showCalendarPicker = true else calendarDenied = true
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Label(stringResource(R.string.cycle_time_type))
@@ -182,6 +195,19 @@ private fun TimeFields(draft: CycleDraft, viewModel: CycleFormViewModel) {
                     OutlinedButton(onClick = { showDatePicker = true }) { Text(formatDate(draft.startDate)) }
                     OutlinedButton(onClick = { showTimePicker = true }) { Text(formatTime(draft.startTime)) }
                 }
+                TextButton(onClick = {
+                    calendarDenied = false
+                    if (ContextCompat.checkSelfPermission(context, PhoneCalendarReader.PERMISSION) == PackageManager.PERMISSION_GRANTED) {
+                        showCalendarPicker = true
+                    } else {
+                        calendarPermission.launch(PhoneCalendarReader.PERMISSION)
+                    }
+                }) {
+                    Icon(painterResource(R.drawable.ic_calendar), null, Modifier.size(18.dp))
+                    Spacer(Modifier.size(8.dp))
+                    Text(stringResource(R.string.calendar_start_action))
+                }
+                if (calendarDenied) Hint(stringResource(R.string.calendar_start_denied))
             }
             TimeType.CALENDAR -> {
                 Label(stringResource(R.string.calendar_unit))
@@ -232,6 +258,16 @@ private fun TimeFields(draft: CycleDraft, viewModel: CycleFormViewModel) {
                 TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         ) { DatePicker(state = pickerState) }
+    }
+
+    if (showCalendarPicker) {
+        CalendarStartDialog(
+            onPick = { event ->
+                viewModel.update { it.copy(startDate = event.start.toLocalDate(), startTime = event.start.toLocalTime()) }
+                showCalendarPicker = false
+            },
+            onDismiss = { showCalendarPicker = false },
+        )
     }
 
     if (showTimePicker) {
