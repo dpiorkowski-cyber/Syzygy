@@ -345,6 +345,21 @@
   <!-- Ustawienia -->
   <string name="settings_section_timeline">Oś czasu</string>
   <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <!-- Widżet -->
+  <string name="widget_description">Pasek „Teraz” i bieżące fazy pierwszych cykli</string>
+  <string name="widget_loading">Wczytywanie…</string>
+  <string name="widget_now_empty">Brak nakładań i aktywnych kombinacji</string>
+  <string name="widget_combination">%1$s · do %2$s</string>
+  <string name="widget_status_until">%1$s · do %2$s, potem %3$s</string>
+  <string name="widget_status_starts">Start: %1$s</string>
+  <string name="widget_no_cycles">Brak cykli. Dotknij, żeby dodać pierwszy.</string>
+  <plurals name="widget_more_cycles">
+    <item quantity="one">i jeszcze %1$d cykl</item>
+    <item quantity="few">i jeszcze %1$d cykle</item>
+    <item quantity="many">i jeszcze %1$d cykli</item>
+    <item quantity="other">i jeszcze %1$d cyklu</item>
+  </plurals>
+
   <!-- Start z kalendarza -->
   <string name="calendar_start_action">Start z kalendarza</string>
   <string name="calendar_start_title">Wydarzenie z kalendarza</string>

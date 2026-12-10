@@ -1,7 +1,7 @@
 # HANDOFF
 
-branch: phase-11-calendar-start
-step: 11 - start cyklu z kalendarza (zrobione); następny 12 - widżet
+branch: phase-12-widget
+step: 12 - widżet (zrobione); następny 13 - release dla testera
 updated: 2026-12-10
 
 ## Stan
@@ -16,6 +16,7 @@ updated: 2026-12-10
 - Krok 10: 173 testy, build i lint przechodzą. Na emulatorze: sekcja w Ustawieniach, wybór godziny,
   podsumowanie przyszło o wybranej godzinie, następne od razu zaplanowane na jutro.
 - Krok 11: 177 testów, build i lint przechodzą, sprawdzone na emulatorze (szczegóły niżej).
+- Krok 12: 181 testów, build i lint przechodzą, widżet sprawdzony na emulatorze (szczegóły niżej).
 - Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
   "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
@@ -34,10 +35,25 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Krok 12 - widżet (gałąź `phase-12-widget` od `phase-11-calendar-start`): `AppWidgetProvider` + RemoteViews,
-pasek "Teraz" (nakładania i aktywne kombinacje) i bieżąca faza z czasem do zmiany dla pierwszych cykli z listy.
-Odświeżanie: po zmianie danych, przy najbliższej zmianie fazy (niedokładny alarm), `updatePeriodMillis` 30 min.
-Dotknięcie otwiera aplikację. Potem 13 (release dla testera).
+Krok 13 - wersja release dla testera (gałąź `phase-13-release` od `phase-12-widget`): podpis kluczem właściciela
+(keystore poza repozytorium, hasło od użytkownika, ten sam klucz później do Google Play), podbicie wersji,
+APK + lista testów dla testera. Potem push gałęzi i jeden PR do `main`.
+
+## Krok 12 - co jest gdzie (gałąź `phase-12-widget`)
+
+- `domain/widget/WidgetPlanner`: nakładania teraz (jak pasek "Teraz"), otwarte okna kombinacji, statusy cykli,
+  `nextRefresh` = najbliższa zmiana fazy albo start któregoś cyklu (wtedy też zaczynają się i kończą nakładania
+  i okna kombinacji).
+- `widget/WidgetUpdater`: RemoteViews (`layout/widget_syzygy.xml`, `widget_row.xml`), czasy jako godziny
+  ("do 14:05"), nie odliczanie - między odświeżeniami odliczanie by się zestarzało. Liczba cykli zależy od
+  wysokości widżetu (RemoteViews nie mierzy, więc liczone w dp ze stałych w `WidgetUpdater`), reszta jako
+  "i jeszcze N cykli". Odświeżenie przy zmianie fazy: niedokładny alarm `RTC` (bez budzenia telefonu).
+- `widget/SyzygyWidgetProvider`: `onUpdate` (co 30 min, `updatePeriodMillis`), zmiana rozmiaru, `ACTION_REFRESH`.
+  Zależności przez Hilt `@EntryPoint`. `RescheduleWorker` odświeża widżet po każdej zmianie danych, restarcie
+  i zmianie czasu.
+- Kolory widżetu w `values/colors.xml` i `values-night/colors.xml` (RemoteViews nie korzysta z motywu Compose).
+- Na emulatorze: widżet dodany na ekran główny, pokazuje to samo co pasek "Teraz" + kombinacje, sam odświeżył
+  się przy zmianie fazy i po aktualizacji aplikacji.
 
 ## Krok 11 - co jest gdzie (gałąź `phase-11-calendar-start`)
 

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="ic_launcher_background">#1E2140</color>
+  <!-- Widżet (RemoteViews nie czyta kolorów z Compose, więc są tutaj; ciemne w values-night). -->
+  <color name="widget_background">#F5FBF8FF</color>
+  <color name="widget_text">#1B1B21</color>
+  <color name="widget_text_secondary">#46464F</color>
+  <color name="widget_accent">#4A5C92</color>
 </resources>
