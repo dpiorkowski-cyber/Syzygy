@@ -1,7 +1,7 @@
 # HANDOFF
 
-branch: phase-6-notifications
-step: 6 - powiadomienia, uprawnienia, odbiorniki (zrobione)
+branch: phase-7-calendar
+step: 7 - eksport do kalendarza (zrobione)
 updated: 2026-12-10
 
 ## Stan
@@ -19,8 +19,20 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Krok 7: eksport do kalendarza "Syzygy" (CalendarContract), horyzont w tygodniach z ustawień, uprawnienia
-`READ_CALENDAR` / `WRITE_CALENDAR` przy włączeniu eksportu, tabela `CalendarEntry` w `calendar.db`.
+Krok 8: eksport/import JSON (systemowy wybór pliku, tryby "zastąp wszystko" i "dołącz" z wyborem scal/nowa przy
+konflikcie nazw faz), eksport pojedynczego cyklu ze szczegółów, reguły Auto Backup (bez `calendar.db`).
+
+## Krok 7 - co jest gdzie (gałąź `phase-7-calendar`)
+
+- `domain/calendar/CalendarPlanner`: wydarzenia od dziś na N tygodni (bez archiwum, z wyciszonymi), tytuł
+  "Faza · Cykl", `diff` (dodaj / zmień / usuń; przeszłe wydarzenia istniejących odcinków zostają jako historia).
+  Limit 1000 najbliższych wydarzeń na cykl - cykl 4-minutowy dawał ~40 tys. wydarzeń.
+- `calendar/CalendarSync`: lokalny kalendarz (konto `LOCAL`, aplikacja jako "sync adapter"), `enable` / `disable`
+  (usuwa cały kalendarz) / `sync`. Jeśli ktoś usunie kalendarz ręcznie, `sync` tworzy go od nowa.
+  Uruchamiany przez `RescheduleWorker` razem z powiadomieniami (zmiany danych, restart, zmiana czasu, codziennie).
+- Ustawienia: przełącznik eksportu (prośba o `READ_CALENDAR` / `WRITE_CALENDAR` przy włączeniu, potwierdzenie przy
+  wyłączeniu), horyzont 1-52 tygodnie. Sprawdzone na emulatorze: tworzenie, liczba wydarzeń, usuwanie.
+- Otwarte pytanie ze SPEC.md (kalendarz lokalny vs Google) bez zmian: zrobiony kalendarz lokalny.
 
 ## Krok 6 - co jest gdzie
 

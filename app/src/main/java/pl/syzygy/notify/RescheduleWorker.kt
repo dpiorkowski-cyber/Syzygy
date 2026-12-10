@@ -11,18 +11,25 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import pl.syzygy.calendar.CalendarSync
 import java.util.concurrent.TimeUnit
 
-/** Runs the notification planner in the background: after data changes, restarts, time changes and daily. */
+/**
+ * Plans notifications and updates the "Syzygy" calendar in the background: after data changes, restarts,
+ * time changes and daily.
+ */
 @HiltWorker
 class RescheduleWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val scheduler: NotificationScheduler,
+    private val calendarSync: CalendarSync,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         scheduler.reschedule()
+        // The calendar must not stop notifications: a calendar error only fails this part.
+        runCatching { calendarSync.sync() }
         return Result.success()
     }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Celowo bez uprawnienia INTERNET. Uprawnienia kalendarza dochodzą w kroku 7.
+  Celowo bez uprawnienia INTERNET.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
@@ -11,6 +11,9 @@
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
   <!-- Odtworzenie alarmów po restarcie telefonu. -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Prośba przy włączeniu eksportu do kalendarza. -->
+  <uses-permission android:name="android.permission.READ_CALENDAR" />
+  <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
   <!--
     WorkManager dokłada te uprawnienia sam. Aplikacja ich nie potrzebuje (praca bez ograniczeń sieci,

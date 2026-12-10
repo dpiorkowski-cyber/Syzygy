@@ -13,6 +13,9 @@ interface CalendarEntryDao {
     @Upsert
     suspend fun upsertAll(entries: List<CalendarEntryEntity>)
 
+    @Query("DELETE FROM calendar_entry WHERE segment_id = :segmentId AND occurrence_start = :occurrenceStart")
+    suspend fun delete(segmentId: String, occurrenceStart: java.time.LocalDateTime)
+
     @Query("DELETE FROM calendar_entry WHERE segment_id = :segmentId")
     suspend fun deleteForSegment(segmentId: String)
 

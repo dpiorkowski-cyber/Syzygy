@@ -272,6 +272,24 @@
   <!-- Ustawienia -->
   <string name="settings_section_timeline">Oś czasu</string>
   <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <string name="settings_section_calendar">Kalendarz</string>
+  <string name="settings_calendar_export">Eksport do kalendarza „Syzygy”</string>
+  <string name="settings_calendar_on">Wystąpienia odcinków są w kalendarzu „Syzygy” na tym telefonie (bez synchronizacji z kontem Google).</string>
+  <string name="settings_calendar_off">Wyłączony. Po włączeniu aplikacja poprosi o dostęp do kalendarza.</string>
+  <string name="settings_calendar_denied">Bez dostępu do kalendarza eksport nie działa. Możesz go przyznać w ustawieniach aplikacji.</string>
+  <string name="settings_calendar_horizon">Horyzont eksportu</string>
+  <string name="settings_calendar_horizon_hint">Jak daleko do przodu wpisywać wydarzenia</string>
+  <string name="settings_horizon_less">Krótszy horyzont</string>
+  <string name="settings_horizon_more">Dłuższy horyzont</string>
+  <plurals name="settings_horizon_weeks">
+    <item quantity="one">%d tydzień</item>
+    <item quantity="few">%d tygodnie</item>
+    <item quantity="many">%d tygodni</item>
+    <item quantity="other">%d tygodnia</item>
+  </plurals>
+  <string name="settings_calendar_off_title">Wyłączyć eksport?</string>
+  <string name="settings_calendar_off_text">Kalendarz „Syzygy” zostanie usunięty z telefonu razem ze wszystkimi wydarzeniami.</string>
+  <string name="settings_calendar_off_confirm">Wyłącz i usuń</string>
   <string name="settings_section_permissions">Uprawnienia</string>
   <string name="settings_notifications">Powiadomienia</string>
   <string name="settings_notifications_off">Wyłączone - powiadomienia się nie pojawią</string>
