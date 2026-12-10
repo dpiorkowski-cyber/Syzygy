@@ -28,8 +28,15 @@ interface PhaseDao {
     @Delete
     suspend fun delete(phase: PhaseEntity)
 
+    @Query("DELETE FROM phase WHERE id = :id")
+    suspend fun deleteById(id: String)
+
     @Query("SELECT COUNT(*) FROM segment WHERE phase_id = :phaseId")
     suspend fun countSegmentsUsing(phaseId: String): Int
+
+    /** Number of segments using each phase (phases without segments are missing). */
+    @Query("SELECT phase_id AS phaseId, COUNT(*) AS count FROM segment GROUP BY phase_id")
+    fun observeUsage(): Flow<List<PhaseUsage>>
 
     @Query("DELETE FROM phase")
     suspend fun deleteAll()

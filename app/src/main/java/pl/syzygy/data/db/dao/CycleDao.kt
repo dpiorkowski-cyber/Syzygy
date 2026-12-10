@@ -26,6 +26,13 @@ interface CycleDao {
     @Query("SELECT * FROM cycle WHERE id = :id")
     suspend fun getById(id: String): CycleEntity?
 
+    @Transaction
+    @Query("SELECT * FROM cycle WHERE id = :id")
+    suspend fun getWithSegments(id: String): CycleWithSegments?
+
+    @Query("SELECT COALESCE(MAX(sort_order), -1) FROM cycle")
+    suspend fun maxSortOrder(): Int
+
     @Upsert
     suspend fun upsert(cycle: CycleEntity)
 
