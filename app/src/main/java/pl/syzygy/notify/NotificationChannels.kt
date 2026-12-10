@@ -5,11 +5,12 @@ import android.app.NotificationManager
 import android.content.Context
 import pl.syzygy.R
 
-/** Notification channels from SPEC.md: "Wejście w fazę", "Nakładanie faz", "Kombinacje". */
+/** Notification channels from SPEC.md: "Wejście w fazę", "Nakładanie faz", "Kombinacje", "Podsumowanie dnia". */
 object NotificationChannels {
     const val ENTRY = "phase_entry"
     const val OVERLAP = "phase_overlap"
     const val COMBINATION = "combination"
+    const val SUMMARY = "daily_summary"
 
     /** Safe to call many times: creating an existing channel only updates its name and description. */
     fun create(context: Context) {
@@ -22,6 +23,8 @@ object NotificationChannels {
                     .apply { description = context.getString(R.string.channel_overlap_description) },
                 NotificationChannel(COMBINATION, context.getString(R.string.channel_combination_name), NotificationManager.IMPORTANCE_DEFAULT)
                     .apply { description = context.getString(R.string.channel_combination_description) },
+                NotificationChannel(SUMMARY, context.getString(R.string.channel_summary_name), NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = context.getString(R.string.channel_summary_description) },
             ),
         )
     }

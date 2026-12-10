@@ -34,7 +34,7 @@ import javax.inject.Inject
 
 data class PermissionNeeds(
     val loaded: Boolean = false,
-    /** Some phase has a notification flag on. */
+    /** Some phase or combination has a notification flag on, or the daily summary is on. */
     val notifications: Boolean = false,
     /** Some unmuted cycle has an hourly segment in such a phase. */
     val exactAlarms: Boolean = false,
@@ -58,7 +58,8 @@ class PermissionsViewModel @Inject constructor(
     ) { cycles, phases, combinations, settings ->
         PermissionNeeds(
             loaded = true,
-            notifications = phases.any { it.notifyOnEntry || it.notifyOnOverlap } || combinations.any { it.notify },
+            notifications = phases.any { it.notifyOnEntry || it.notifyOnOverlap } || combinations.any { it.notify } ||
+                settings.summaryEnabled,
             exactAlarms = NotificationPlanner.needsExactAlarms(cycles, phases, combinations),
             notificationsAsked = settings.notificationPermissionAsked,
             exactAlarmsAsked = settings.exactAlarmPermissionAsked,

@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.first
 import pl.syzygy.data.repository.CombinationRepository
 import pl.syzygy.data.repository.CycleRepository
 import pl.syzygy.data.repository.PhaseRepository
+import pl.syzygy.data.settings.SettingsRepository
+import pl.syzygy.domain.notify.DailySummary
+import pl.syzygy.domain.notify.DailySummaryPlanner
 import pl.syzygy.domain.notify.NotificationKind
 import pl.syzygy.domain.notify.NotificationPlanner
 import pl.syzygy.domain.time.localNow
@@ -22,6 +25,7 @@ class NotificationScheduler @Inject constructor(
     private val cycleRepository: CycleRepository,
     private val phaseRepository: PhaseRepository,
     private val combinationRepository: CombinationRepository,
+    private val settingsRepository: SettingsRepository,
     private val alarmScheduler: AlarmScheduler,
     private val clock: Clock,
 ) {
@@ -29,7 +33,9 @@ class NotificationScheduler @Inject constructor(
         val cycles = cycleRepository.observeActiveCycles().first()
         val phases = phaseRepository.observePhases().first()
         val combinations = combinationRepository.observeCombinations().first()
-        val events = NotificationPlanner.plan(cycles, phases, clock.localNow(), combinations)
+        val settings = settingsRepository.settings.first()
+        val now = clock.localNow()
+        val events = NotificationPlanner.plan(cycles, phases, now, combinations)
         val texts = NotificationTexts(
             context.resources,
             phases.associateBy { it.id },
@@ -63,10 +69,32 @@ class NotificationScheduler @Inject constructor(
                 replanAfter = truncated && index == nearest.lastIndex,
             )
         }
-        alarmScheduler.replaceAll(alarms)
+        val summary = if (settings.summaryEnabled) summaryAlarm(DailySummaryPlanner.next(now, settings.summaryTime, events), texts) else null
+        alarmScheduler.replaceAll(alarms + listOfNotNull(summary))
+    }
+
+    /**
+     * One alarm for the next summary, outside the [MAX_ALARMS] limit. Its text is ready when it is planned,
+     * and when it goes off the app plans again: that sets the next day's summary with fresh events.
+     * Exact when the permission is there, otherwise inexact (SPEC.md).
+     */
+    private fun summaryAlarm(summary: DailySummary, texts: NotificationTexts): PlannedAlarm {
+        val text = texts.summary(summary)
+        return PlannedAlarm(
+            key = "summary|${summary.at}",
+            triggerAt = summary.at.toInstantIn(clock.zone),
+            exact = true,
+            notificationId = SUMMARY_NOTIFICATION_KEY.hashCode(),
+            channelId = NotificationChannels.SUMMARY,
+            title = text.title,
+            text = text.text,
+            link = DeepLink.Home,
+            replanAfter = true,
+        )
     }
 
     private companion object {
         const val MAX_ALARMS = 200
+        const val SUMMARY_NOTIFICATION_KEY = "summary"
     }
 }

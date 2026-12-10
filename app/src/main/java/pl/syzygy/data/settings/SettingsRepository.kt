@@ -27,6 +27,10 @@ class SettingsRepository @Inject constructor(
             calendarId = prefs[Keys.CALENDAR_ID],
             notificationPermissionAsked = prefs[Keys.NOTIFICATION_PERMISSION_ASKED] ?: false,
             exactAlarmPermissionAsked = prefs[Keys.EXACT_ALARM_PERMISSION_ASKED] ?: false,
+            summaryEnabled = prefs[Keys.SUMMARY_ENABLED] ?: false,
+            summaryTimeMinutes = prefs[Keys.SUMMARY_TIME_MINUTES]
+                ?.takeIf { it in 0 until MINUTES_PER_DAY }
+                ?: Settings.DEFAULT_SUMMARY_TIME_MINUTES,
         )
     }
 
@@ -52,15 +56,26 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    suspend fun setSummaryEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.SUMMARY_ENABLED] = enabled }
+    }
+
+    suspend fun setSummaryTimeMinutes(minutes: Int) {
+        dataStore.edit { it[Keys.SUMMARY_TIME_MINUTES] = minutes.coerceIn(0, MINUTES_PER_DAY - 1) }
+    }
+
     private object Keys {
         val TIMELINE_WINDOW = stringPreferencesKey("timeline_window")
         val CALENDAR_HORIZON_WEEKS = intPreferencesKey("calendar_horizon_weeks")
         val CALENDAR_ID = longPreferencesKey("calendar_id")
         val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
         val EXACT_ALARM_PERMISSION_ASKED = booleanPreferencesKey("exact_alarm_permission_asked")
+        val SUMMARY_ENABLED = booleanPreferencesKey("summary_enabled")
+        val SUMMARY_TIME_MINUTES = intPreferencesKey("summary_time_minutes")
     }
 
     companion object {
         const val FILE_NAME = "settings"
+        private const val MINUTES_PER_DAY = 24 * 60
     }
 }

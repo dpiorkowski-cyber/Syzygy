@@ -1,7 +1,7 @@
 # HANDOFF
 
-branch: phase-9-combinations
-step: 9 - kombinacje faz (zrobione); następny 10 - dzienne podsumowanie
+branch: phase-10-summary
+step: 10 - dzienne podsumowanie (zrobione); następny 11 - start cyklu z kalendarza
 updated: 2026-12-10
 
 ## Stan
@@ -12,6 +12,9 @@ updated: 2026-12-10
 - Krok 9: 164 testy, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: migracja bazy 1 -> 2 na
   prawdziwych danych, tworzenie kombinacji w UI, lista ze statusem, ekran okien, import kombinacji z JSON,
   planowane alarmy kombinacji (`combination|...` w `scheduled_alarms.txt`).
+- Krok 9, dalej: powiadomienie kombinacji przyszło punktualnie, dotknięcie otwiera ekran okien z momentem.
+- Krok 10: 173 testy, build i lint przechodzą. Na emulatorze: sekcja w Ustawieniach, wybór godziny,
+  podsumowanie przyszło o wybranej godzinie, następne od razu zaplanowane na jutro.
 - Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
   "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
@@ -30,11 +33,22 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Krok 10 - dzienne podsumowanie (gałąź `phase-10-summary` od `phase-9-combinations`). Plan: pola `summaryEnabled`
-i `summaryTimeMinutes` (domyślnie 8:00) w `SettingsRepository`; czysta funkcja w `domain/notify` budująca listę
-zdarzeń na 24 h ze zdarzeń planera (bez wyprzedzeń i aktualizacji); alarm `summary|data` poza limitem 200, kanał
-"Podsumowanie", dotknięcie otwiera aplikację; sekcja w Ustawieniach (przełącznik + godzina, prośba o powiadomienia
-przy włączeniu). Potem kroki 11-13 wg CLAUDE.md.
+Krok 11 - "Start z kalendarza" w formularzu cyklu stałego (gałąź `phase-11-calendar-start` od `phase-10-summary`):
+`READ_CALENDAR` proszone przy pierwszym użyciu, wydarzenia ze wszystkich kalendarzy poza "Syzygy", +-90 dni,
+pole wyszukiwania, wydarzenie całodniowe = północ. Potem 12 (widżet) i 13 (release dla testera).
+
+## Krok 10 - co jest gdzie (gałąź `phase-10-summary`)
+
+- `domain/notify/DailySummaryPlanner`: `nextAt` (najbliższa godzina podsumowania ściśle po "teraz"), `next` -
+  zdarzenia planera z 24 h od tej godziny, bez wyprzedzeń i aktualizacji nakładań. Działa na wyniku
+  `NotificationPlanner.plan`, więc wyciszone cykle i fazy bez powiadomień same odpadają.
+- `Settings.summaryEnabled` / `summaryTimeMinutes` (domyślnie 8:00) w DataStore.
+- `NotificationScheduler`: jeden alarm `summary|<data>` poza limitem 200, zawsze "dokładny" (bez zgody spada na
+  niedokładny w `AlarmScheduler`), `replanAfter = true` - po pokazaniu planuje następny dzień. Kanał
+  "Podsumowanie dnia", dotknięcie -> `DeepLink.Home`. Treść: `NotificationTexts.summary` (max 7 zdarzeń +
+  "i jeszcze N", bo rozwinięte powiadomienie mieści ok. 10 linii; zdarzenia następnego dnia z "jutro").
+- UI: `ui/settings/SummarySection` (przełącznik + `TimePicker` w oknie). Włączenie podsumowania liczy się jako
+  potrzeba powiadomień w `PermissionGate`, więc prośba o zgodę przychodzi sama (raz).
 
 ## Krok 9 - co jest gdzie (gałąź `phase-9-combinations`)
 

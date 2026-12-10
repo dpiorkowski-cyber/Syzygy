@@ -310,6 +310,31 @@
   <string name="notify_when_today_time">dziś %1$s</string>
   <string name="notify_when_tomorrow">jutra</string>
   <string name="notify_when_tomorrow_time">jutra %1$s</string>
+  <string name="channel_summary_name">Podsumowanie dnia</string>
+  <string name="channel_summary_description">Codziennie o wybranej godzinie: zdarzenia na najbliższe 24 godziny</string>
+  <plurals name="summary_title">
+    <item quantity="one">Dziś: %1$d zdarzenie</item>
+    <item quantity="few">Dziś: %1$d zdarzenia</item>
+    <item quantity="many">Dziś: %1$d zdarzeń</item>
+    <item quantity="other">Dziś: %1$d zdarzenia</item>
+  </plurals>
+  <string name="summary_title_empty">Dziś bez zdarzeń</string>
+  <string name="summary_text_empty">W ciągu 24 godzin nie ma wejść w fazy, nakładań ani kombinacji z powiadomieniami.</string>
+  <string name="summary_tomorrow_time">jutro %1$s</string>
+  <string name="summary_line_entry">%1$s · %2$s: %3$s</string>
+  <plurals name="summary_line_overlap">
+    <item quantity="one">%1$s · %2$s: %3$d cykl naraz</item>
+    <item quantity="few">%1$s · %2$s: %3$d cykle naraz</item>
+    <item quantity="many">%1$s · %2$s: %3$d cykli naraz</item>
+    <item quantity="other">%1$s · %2$s: %3$d cyklu naraz</item>
+  </plurals>
+  <string name="summary_line_combination">%1$s · %2$s (kombinacja do %3$s)</string>
+  <plurals name="summary_more">
+    <item quantity="one">i jeszcze %1$d</item>
+    <item quantity="few">i jeszcze %1$d</item>
+    <item quantity="many">i jeszcze %1$d</item>
+    <item quantity="other">i jeszcze %1$d</item>
+  </plurals>
 
   <!-- Uprawnienia -->
   <string name="perm_exact_title">Dokładne alarmy</string>
@@ -320,6 +345,13 @@
   <!-- Ustawienia -->
   <string name="settings_section_timeline">Oś czasu</string>
   <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <string name="settings_section_summary">Podsumowanie dnia</string>
+  <string name="settings_summary">Dzienne podsumowanie</string>
+  <string name="settings_summary_off">Wyłączone. Zwykłe powiadomienia działają niezależnie.</string>
+  <string name="settings_summary_on">Codziennie o tej godzinie lista wejść w fazy, nakładań i kombinacji na 24 godziny.</string>
+  <string name="settings_summary_time">Godzina podsumowania</string>
+  <string name="settings_summary_no_permission">Bez zgody na powiadomienia podsumowanie się nie pokaże. Zgodę dasz niżej, w sekcji Uprawnienia.</string>
+  <string name="settings_summary_pick_time">Wybierz godzinę</string>
   <string name="settings_section_calendar">Kalendarz</string>
   <string name="settings_calendar_export">Eksport do kalendarza „Syzygy”</string>
   <string name="settings_calendar_on">Wystąpienia odcinków są w kalendarzu „Syzygy” na tym telefonie (bez synchronizacji z kontem Google).</string>
