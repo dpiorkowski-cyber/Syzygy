@@ -3,6 +3,7 @@ package pl.syzygy.notify
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
+import pl.syzygy.data.repository.CombinationRepository
 import pl.syzygy.data.repository.CycleRepository
 import pl.syzygy.data.repository.PhaseRepository
 import pl.syzygy.domain.notify.NotificationKind
@@ -20,14 +21,21 @@ class NotificationScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val cycleRepository: CycleRepository,
     private val phaseRepository: PhaseRepository,
+    private val combinationRepository: CombinationRepository,
     private val alarmScheduler: AlarmScheduler,
     private val clock: Clock,
 ) {
     suspend fun reschedule() {
         val cycles = cycleRepository.observeActiveCycles().first()
         val phases = phaseRepository.observePhases().first()
-        val events = NotificationPlanner.plan(cycles, phases, clock.localNow())
-        val texts = NotificationTexts(context.resources, phases.associateBy { it.id }, cycles.associateBy { it.id })
+        val combinations = combinationRepository.observeCombinations().first()
+        val events = NotificationPlanner.plan(cycles, phases, clock.localNow(), combinations)
+        val texts = NotificationTexts(
+            context.resources,
+            phases.associateBy { it.id },
+            cycles.associateBy { it.id },
+            combinations.associateBy { it.id },
+        )
         val zone = clock.zone
         // Android allows an app about 500 alarms at once. Very short cycles could plan thousands in 7 days:
         // only the nearest ones get alarms, and the last of them plans again when it goes off.
@@ -43,12 +51,14 @@ class NotificationScheduler @Inject constructor(
                 channelId = when (event.kind) {
                     NotificationKind.ENTRY -> NotificationChannels.ENTRY
                     NotificationKind.OVERLAP -> NotificationChannels.OVERLAP
+                    NotificationKind.COMBINATION -> NotificationChannels.COMBINATION
                 },
                 title = text.title,
                 text = text.text,
                 link = when (event.kind) {
                     NotificationKind.ENTRY -> DeepLink.Cycle(event.cycleIds.single())
                     NotificationKind.OVERLAP -> DeepLink.Search(event.phaseId, event.eventAt)
+                    NotificationKind.COMBINATION -> DeepLink.Combination(event.combinationId.orEmpty(), event.eventAt)
                 },
                 replanAfter = truncated && index == nearest.lastIndex,
             )

@@ -16,6 +16,7 @@ class PhaseRepository @Inject constructor(
 ) {
     private val phaseDao = db.phaseDao()
     private val segmentDao = db.segmentDao()
+    private val combinationDao = db.combinationDao()
 
     /** The phase catalog, sorted by name. */
     fun observePhases(): Flow<List<Phase>> = phaseDao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -30,12 +31,14 @@ class PhaseRepository @Inject constructor(
 
     /**
      * Deletes a phase. A phase used by segments can only be deleted with a [replacementId]:
-     * its segments move to the replacement in the same transaction.
+     * its segments and combination conditions move to the replacement in the same transaction.
+     * Without a replacement, conditions in this phase are deleted with it.
      */
     suspend fun delete(phaseId: String, replacementId: String? = null) {
         db.withTransaction {
             if (replacementId != null && replacementId != phaseId) {
                 segmentDao.reassignPhase(oldPhaseId = phaseId, newPhaseId = replacementId)
+                combinationDao.reassignPhase(oldPhaseId = phaseId, newPhaseId = replacementId)
             }
             check(phaseDao.countSegmentsUsing(phaseId) == 0) { "Phase $phaseId is still used by segments" }
             phaseDao.deleteById(phaseId)

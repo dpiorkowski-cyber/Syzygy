@@ -1,13 +1,18 @@
 # HANDOFF
 
-branch: phase-8-backup
-step: 8 - eksport i import JSON, Auto Backup (zrobione; wszystkie 8 kroków gotowe)
+branch: phase-9-combinations
+step: 9 - kombinacje faz (zrobione); następny 10 - dzienne podsumowanie
 updated: 2026-12-10
 
 ## Stan
 
-- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-7-calendar` -> `phase-8-backup`.
-  Do `main` idzie jeden Pull Request z `phase-8-backup` (zawiera wszystkie kroki).
+- Kroki 1-8 są w `main` (PR #1 i #2). Kroki 9-13 (kombinacje, podsumowanie, start z kalendarza, widżet, wydanie
+  release dla testera) dopisane do SPEC.md i CLAUDE.md za zgodą użytkownika (commit 423d27c). Gałęzie łańcuchem:
+  `phase-9-combinations` -> `phase-10-summary` -> ... Na końcu jeden PR do `main`.
+- Krok 9: 164 testy, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: migracja bazy 1 -> 2 na
+  prawdziwych danych, tworzenie kombinacji w UI, lista ze statusem, ekran okien, import kombinacji z JSON,
+  planowane alarmy kombinacji (`combination|...` w `scheduled_alarms.txt`).
+- Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
   "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
   eksport cyklu ze szczegółów, "zastąp wszystko" -> ponowny eksport bajt w bajt identyczny (kryterium ze SPEC.md),
@@ -25,8 +30,30 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Wszystkie kroki z CLAUDE.md są zrobione. Zostaje: przegląd i scalenie PR do `main`, test na prawdziwym telefonie
-(APK dla testera), niesprawdzone na emulatorze: powiadomienie o nakładaniu i zmiana strefy/czasu.
+Krok 10 - dzienne podsumowanie (gałąź `phase-10-summary` od `phase-9-combinations`). Plan: pola `summaryEnabled`
+i `summaryTimeMinutes` (domyślnie 8:00) w `SettingsRepository`; czysta funkcja w `domain/notify` budująca listę
+zdarzeń na 24 h ze zdarzeń planera (bez wyprzedzeń i aktualizacji); alarm `summary|data` poza limitem 200, kanał
+"Podsumowanie", dotknięcie otwiera aplikację; sekcja w Ustawieniach (przełącznik + godzina, prośba o powiadomienia
+przy włączeniu). Potem kroki 11-13 wg CLAUDE.md.
+
+## Krok 9 - co jest gdzie (gałąź `phase-9-combinations`)
+
+- `domain/model/Combination` + `CombinationCondition` (min. 2 warunki "cykl + faza").
+- `domain/combination/CombinationEngine`: `problem` (za mało warunków, ten sam cykl 2 razy, brak cyklu, cykl
+  w archiwum, faza spoza cyklu), `windows` = część wspólna scalonych przedziałów faz (`phaseIntervals`) z marginesem
+  najdłuższego okresu, `windowAt`, `nextWindow` (szuka do 400 dni). Wyciszone cykle się liczą.
+- Baza v2: tabele `combination` i `combination_condition` (klucze obce CASCADE do cyklu i fazy, więc usunięcie
+  cyklu usuwa warunki). `data/db/Migrations.MIGRATION_1_2` - SQL skopiowany ze `schemas/.../2.json`;
+  `MigrationTest` buduje bazę v1 z `1.json` i sprawdza dane po migracji. Usuwanie fazy z zastępstwem przepina też
+  warunki (`CombinationDao.reassignPhase`).
+- Powiadomienia: `NotificationKind.COMBINATION` (wyprzedzenie + moment), kanał "Kombinacje", pomijane gdy kombinacja
+  ma problem albo któryś cykl jest wyciszony. Dotknięcie -> `DeepLink.Combination` (ekran okien z momentem).
+  `DeepLink` przerobiony na jedną klasę z `putExtras` / `from`.
+- JSON: `schemaVersion` 2 z listą `combinations`; pliki v1 dalej się wczytują. "Dołącz" pomija kombinacje, które
+  już są (ten sam UUID).
+- UI: zakładka Fazy ma karty Fazy / Kombinacje (`ui/combinations/CombinationsList`), ekran okien
+  (`CombinationWindowsScreen`, ten sam wybór czasu co wyszukiwanie - wydzielony `ui/search/SearchTimeSelector`),
+  formularz (`CombinationFormScreen` + `CombinationDraft`).
 
 ## Krok 8 - co jest gdzie (gałąź `phase-8-backup`)
 

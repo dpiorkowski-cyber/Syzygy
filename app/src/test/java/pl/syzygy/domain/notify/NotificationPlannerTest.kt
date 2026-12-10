@@ -8,6 +8,8 @@ import pl.syzygy.domain.DAY
 import pl.syzygy.domain.HOUR
 import pl.syzygy.domain.at
 import pl.syzygy.domain.fixed
+import pl.syzygy.domain.model.Combination
+import pl.syzygy.domain.model.CombinationCondition
 import pl.syzygy.domain.phase
 import pl.syzygy.domain.rest
 import pl.syzygy.domain.seg
@@ -129,5 +131,47 @@ class NotificationPlannerTest {
         val common = later.keys.filter { later.getValue(it).fireAt <= day.plusDays(7) }
         assertTrue(common.isNotEmpty())
         common.forEach { key -> assertEquals(first[key], later[key]) }
+    }
+
+    // A in X 8-12 and B in X 9-13: the window is 9-12 every day.
+    private val combination = Combination(
+        id = "K",
+        name = "K",
+        conditions = listOf(CombinationCondition("A", "X"), CombinationCondition("B", "X")),
+        notify = true,
+        leadTimeMin = 30,
+    )
+
+    @Test
+    fun `combination gives a warning and a notification at the start of each window`() {
+        val events = NotificationPlanner.plan(listOf(a, b), listOf(phase("X")), day, listOf(combination))
+        assertTrue(events.all { it.kind == NotificationKind.COMBINATION })
+        assertEquals(14, events.size) // 7 days x (lead + now)
+        val (lead, now) = events.take(2)
+        assertEquals(h(8, 30) to h(9), lead.fireAt to lead.eventAt)
+        assertTrue(lead.isLeadTime)
+        assertEquals(h(9), now.fireAt)
+        assertEquals(h(12), now.eventEnd)
+        assertEquals("K", now.combinationId)
+        assertEquals(listOf("A", "B"), now.cycleIds)
+        assertEquals(lead.notificationKey, now.notificationKey)
+        assertTrue(now.exact)
+    }
+
+    @Test
+    fun `combination is silent when off, muted or broken, and a window in progress is not announced again`() {
+        val phases = listOf(phase("X"))
+        assertTrue(NotificationPlanner.plan(listOf(a, b), phases, day, listOf(combination.copy(notify = false))).isEmpty())
+        assertTrue(NotificationPlanner.plan(listOf(a, b.copy(notificationsEnabled = false)), phases, day, listOf(combination)).isEmpty())
+        assertTrue(NotificationPlanner.plan(listOf(a), phases, day, listOf(combination)).isEmpty())
+        val during = NotificationPlanner.plan(listOf(a, b), phases, h(10), listOf(combination))
+        assertTrue(during.none { it.eventAt == h(9) })
+        assertEquals(day.plusDays(1).plusHours(9), during.first { !it.isLeadTime }.fireAt)
+    }
+
+    @Test
+    fun `notifying combination with hourly segments needs exact alarms`() {
+        assertTrue(NotificationPlanner.needsExactAlarms(listOf(a, b), listOf(phase("X")), listOf(combination)))
+        assertFalse(NotificationPlanner.needsExactAlarms(listOf(a, b), listOf(phase("X")), listOf(combination.copy(notify = false))))
     }
 }

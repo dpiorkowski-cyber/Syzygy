@@ -188,6 +188,9 @@ private fun importSummary(result: ImportResult): String {
     val parts = buildList {
         add(pluralStringResource(R.plurals.backup_cycles, result.cycles, result.cycles))
         add(pluralStringResource(R.plurals.backup_imported_phases, result.phases, result.phases))
+        if (result.combinations > 0) {
+            add(pluralStringResource(R.plurals.backup_combinations, result.combinations, result.combinations))
+        }
         if (result.skippedCycles > 0) {
             add(pluralStringResource(R.plurals.backup_skipped_cycles, result.skippedCycles, result.skippedCycles))
         }

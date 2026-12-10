@@ -1,9 +1,14 @@
 package pl.syzygy.data.db
 
+import pl.syzygy.data.db.entity.CombinationConditionEntity
+import pl.syzygy.data.db.entity.CombinationEntity
+import pl.syzygy.data.db.entity.CombinationWithConditions
 import pl.syzygy.data.db.entity.CycleEntity
 import pl.syzygy.data.db.entity.CycleWithSegments
 import pl.syzygy.data.db.entity.PhaseEntity
 import pl.syzygy.data.db.entity.SegmentEntity
+import pl.syzygy.domain.model.Combination
+import pl.syzygy.domain.model.CombinationCondition
 import pl.syzygy.domain.model.Cycle
 import pl.syzygy.domain.model.Phase
 import pl.syzygy.domain.model.Segment
@@ -75,4 +80,18 @@ fun Cycle.toSegmentEntities() = segments.mapIndexed { index, segment ->
         allDay = segment.allDay,
         fillsRest = segment.fillsRest,
     )
+}
+
+fun CombinationWithConditions.toDomain() = Combination(
+    id = combination.id,
+    name = combination.name,
+    conditions = conditions.sortedBy { it.sortOrder }.map { CombinationCondition(it.cycleId, it.phaseId) },
+    notify = combination.notify,
+    leadTimeMin = combination.leadTimeMin,
+)
+
+fun Combination.toEntity() = CombinationEntity(id = id, name = name, notify = notify, leadTimeMin = leadTimeMin)
+
+fun Combination.toConditionEntities() = conditions.mapIndexed { index, condition ->
+    CombinationConditionEntity(combinationId = id, sortOrder = index, cycleId = condition.cycleId, phaseId = condition.phaseId)
 }

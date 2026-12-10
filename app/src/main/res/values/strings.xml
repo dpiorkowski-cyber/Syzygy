@@ -201,6 +201,49 @@
     <item quantity="other">%d cyklu teraz</item>
   </plurals>
 
+  <!-- Kombinacje -->
+  <string name="tab_combinations">Kombinacje</string>
+  <string name="combinations_empty">Nie masz jeszcze kombinacji. Kombinacja to np. „Sen w fazie Szczyt i Trening w fazie Regeneracja” - aplikacja pokaże, kiedy oba warunki są spełnione naraz. Dodaj ją przyciskiem +.</string>
+  <string name="combinations_add">Dodaj kombinację</string>
+  <string name="combination_condition">%1$s · %2$s</string>
+  <string name="combination_missing">(brak)</string>
+  <string name="combination_active_until">Aktywna teraz: %1$s</string>
+  <string name="combination_next">Następne okno: %1$s</string>
+  <string name="combination_no_window">Brak okna w ciągu najbliższego roku</string>
+  <string name="combination_problem_too_few">Nieaktywna: potrzebne są co najmniej 2 warunki</string>
+  <string name="combination_problem_same_cycle">Nieaktywna: ten sam cykl jest w dwóch warunkach</string>
+  <string name="combination_problem_missing_cycle">Nieaktywna: jeden z cykli został usunięty</string>
+  <string name="combination_problem_archived">Nieaktywna: jeden z cykli jest w archiwum</string>
+  <string name="combination_problem_phase">Nieaktywna: cykl nie ma już tej fazy</string>
+  <string name="combination_not_found">Nie ma takiej kombinacji.</string>
+  <string name="combination_conditions">Warunki</string>
+  <string name="combination_conditions_hint">Okno trwa, gdy wszystkie cykle są naraz w wybranych fazach.</string>
+  <string name="combination_windows_empty">Brak okien w wybranym czasie.</string>
+  <plurals name="combination_windows">
+    <item quantity="one">%d okno</item>
+    <item quantity="few">%d okna</item>
+    <item quantity="many">%d okien</item>
+    <item quantity="other">%d okna</item>
+  </plurals>
+  <string name="combination_next_window">Następne okno: %1$s (za %2$s)</string>
+  <string name="combination_new">Nowa kombinacja</string>
+  <string name="combination_edit">Edycja kombinacji</string>
+  <string name="combination_name">Nazwa</string>
+  <string name="combination_add_condition">Dodaj warunek</string>
+  <string name="combination_remove_condition">Usuń warunek</string>
+  <string name="combination_cycle">Cykl</string>
+  <string name="combination_phase">Faza</string>
+  <string name="combination_pick_cycle">Wybierz cykl</string>
+  <string name="combination_pick_phase">Wybierz fazę</string>
+  <string name="combination_nothing_to_pick">Brak pozycji do wyboru.</string>
+  <string name="combination_notify">Powiadomienia</string>
+  <string name="combination_notify_hint">Z wyprzedzeniem i w momencie, gdy zaczyna się okno</string>
+  <string name="combination_delete_title">Usunąć kombinację?</string>
+  <string name="combination_error_name">Podaj nazwę.</string>
+  <string name="combination_error_too_few">Dodaj co najmniej 2 warunki.</string>
+  <string name="combination_error_incomplete">Wybierz cykl i fazę w każdym warunku.</string>
+  <string name="combination_error_same_cycle">Każdy warunek musi dotyczyć innego cyklu.</string>
+
   <!-- Wyszukiwanie -->
   <string name="title_search">Wyszukiwanie</string>
   <string name="action_search">Szukaj fazy</string>
@@ -258,6 +301,11 @@
     <item quantity="many">%1$s: już %2$d cykli naraz (%3$s)</item>
     <item quantity="other">%1$s: już %2$d cyklu naraz (%3$s)</item>
   </plurals>
+  <string name="channel_combination_name">Kombinacje</string>
+  <string name="channel_combination_description">Gdy zaczyna się okno zapisanej kombinacji faz</string>
+  <string name="notify_and">" i "</string>
+  <string name="notify_combination_lead">%1$s: kombinacja od %2$s do %3$s</string>
+  <string name="notify_combination_now">%1$s: kombinacja od teraz do %2$s</string>
   <string name="notify_when_today">dziś</string>
   <string name="notify_when_today_time">dziś %1$s</string>
   <string name="notify_when_tomorrow">jutra</string>
@@ -346,6 +394,12 @@
     <item quantity="few">%d cykle pominięte, bo już są</item>
     <item quantity="many">%d cykli pominiętych, bo już są</item>
     <item quantity="other">%d cyklu pominiętego, bo już są</item>
+  </plurals>
+  <plurals name="backup_combinations">
+    <item quantity="one">%d kombinacja</item>
+    <item quantity="few">%d kombinacje</item>
+    <item quantity="many">%d kombinacji</item>
+    <item quantity="other">%d kombinacji</item>
   </plurals>
   <string name="action_export_cycle">Eksportuj do JSON</string>
   <string name="backup_cycle_exported">Cykl zapisany do pliku.</string>

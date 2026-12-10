@@ -2,6 +2,7 @@ package pl.syzygy.notify
 
 import android.content.res.Resources
 import pl.syzygy.R
+import pl.syzygy.domain.model.Combination
 import pl.syzygy.domain.model.Cycle
 import pl.syzygy.domain.model.Phase
 import pl.syzygy.domain.notify.NotificationEvent
@@ -24,15 +25,32 @@ class NotificationTexts(
     private val resources: Resources,
     private val phases: Map<String, Phase>,
     private val cycles: Map<String, Cycle>,
+    private val combinations: Map<String, Combination> = emptyMap(),
 ) {
     fun build(event: NotificationEvent): NotificationText? {
+        if (event.kind == NotificationKind.COMBINATION) return combinationText(event)
         val phase = phases[event.phaseId] ?: return null
         val title = listOf(phase.icon, phase.name).filter { it.isNotBlank() }.joinToString(" ")
         val text = when (event.kind) {
             NotificationKind.ENTRY -> entryText(event, phase) ?: return null
             NotificationKind.OVERLAP -> overlapText(event, phase)
+            NotificationKind.COMBINATION -> return null
         }
         return NotificationText(title, text)
+    }
+
+    /** "Sen i Trening: kombinacja od jutra 08:00 do 12:00". */
+    private fun combinationText(event: NotificationEvent): NotificationText? {
+        val combination = combinations[event.combinationId] ?: return null
+        val end = event.eventEnd ?: return null
+        val names = event.cycleIds.mapNotNull { cycles[it]?.name }.joinToString(resources.getString(R.string.notify_and))
+        val endText = if (end.toLocalDate() == event.eventAt.toLocalDate()) formatTime(end.toLocalTime()) else formatDateTime(end)
+        val text = if (event.isLeadTime) {
+            resources.getString(R.string.notify_combination_lead, names, whenText(event.fireAt, event.eventAt), endText)
+        } else {
+            resources.getString(R.string.notify_combination_now, names, endText)
+        }
+        return NotificationText(combination.name, text)
     }
 
     private fun entryText(event: NotificationEvent, phase: Phase): String? {

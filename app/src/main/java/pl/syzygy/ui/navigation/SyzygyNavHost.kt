@@ -26,6 +26,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import pl.syzygy.R
+import pl.syzygy.ui.combinations.CombinationFormScreen
+import pl.syzygy.ui.combinations.CombinationWindowsScreen
 import pl.syzygy.ui.cycleform.CycleFormScreen
 import pl.syzygy.ui.cycles.CyclesScreen
 import pl.syzygy.ui.details.CycleDetailsScreen
@@ -63,6 +65,8 @@ fun SyzygyNavHost(deepLink: DeepLink? = null, onDeepLinkOpened: () -> Unit = {})
             null -> return@LaunchedEffect
             is DeepLink.Search -> navController.navigate(SearchRoute(deepLink.phaseId, deepLink.at.toString()))
             is DeepLink.Cycle -> navController.navigate(CycleDetailsRoute(deepLink.cycleId))
+            is DeepLink.Combination -> navController.navigate(CombinationRoute(deepLink.combinationId, deepLink.at.toString()))
+            DeepLink.Home -> navController.popBackStack(CyclesRoute, inclusive = false)
         }
         onDeepLinkOpened()
     }
@@ -133,7 +137,24 @@ fun SyzygyNavHost(deepLink: DeepLink? = null, onDeepLinkOpened: () -> Unit = {})
                 )
             }
             composable<PhasesRoute> {
-                PhasesScreen(onSearchPhase = { phaseId -> navController.navigate(SearchRoute(phaseId)) })
+                PhasesScreen(
+                    onSearchPhase = { phaseId -> navController.navigate(SearchRoute(phaseId)) },
+                    onOpenCombination = { id -> navController.navigate(CombinationRoute(id)) },
+                    onAddCombination = { navController.navigate(CombinationFormRoute()) },
+                )
+            }
+            composable<CombinationRoute> {
+                CombinationWindowsScreen(
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id -> navController.navigate(CombinationFormRoute(id)) },
+                )
+            }
+            composable<CombinationFormRoute> {
+                CombinationFormScreen(
+                    onDone = { navController.popBackStack() },
+                    // The windows screen of a deleted combination would be empty: go back past it too.
+                    onDeleted = { navController.popBackStack(PhasesRoute, inclusive = false) },
+                )
             }
             composable<SettingsRoute> { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable<CycleFormRoute> { CycleFormScreen(onDone = { navController.popBackStack() }) }

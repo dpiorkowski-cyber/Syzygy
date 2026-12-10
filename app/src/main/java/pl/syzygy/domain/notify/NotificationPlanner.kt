@@ -1,12 +1,14 @@
 package pl.syzygy.domain.notify
 
+import pl.syzygy.domain.combination.CombinationEngine
+import pl.syzygy.domain.model.Combination
 import pl.syzygy.domain.model.Cycle
 import pl.syzygy.domain.model.Phase
 import pl.syzygy.domain.time.OverlapDetector
 import pl.syzygy.domain.time.TimeEngine
 import java.time.LocalDateTime
 
-enum class NotificationKind { ENTRY, OVERLAP }
+enum class NotificationKind { ENTRY, OVERLAP, COMBINATION }
 
 /**
  * One planned notification (one alarm).
@@ -24,8 +26,9 @@ data class NotificationEvent(
     val fireAt: LocalDateTime,
     /** When the phase entry or the overlap (or a cycle joining it) happens. */
     val eventAt: LocalDateTime,
+    /** The phase entered or overlapping. Empty for COMBINATION. */
     val phaseId: String,
-    /** ENTRY: the one cycle. OVERLAP: the cycles in the phase at [eventAt], in list order. */
+    /** ENTRY: the one cycle. OVERLAP: the cycles in the phase at [eventAt], in list order. COMBINATION: its cycles. */
     val cycleIds: List<String>,
     /** True for the lead-time warning before [eventAt]. */
     val isLeadTime: Boolean,
@@ -33,6 +36,9 @@ data class NotificationEvent(
     val isUpdate: Boolean = false,
     /** Needs an exact alarm. False when every segment involved is "all day". */
     val exact: Boolean,
+    /** COMBINATION: the combination and the end of its window. */
+    val combinationId: String? = null,
+    val eventEnd: LocalDateTime? = null,
 )
 
 /**
@@ -46,22 +52,77 @@ object NotificationPlanner {
     /** Overlaps that began this long ago are still followed (cycles joining them update the notification). */
     private const val OVERLAP_LOOKBACK_DAYS = 31L
 
-    fun plan(cycles: List<Cycle>, phases: List<Phase>, now: LocalDateTime): List<NotificationEvent> {
+    fun plan(
+        cycles: List<Cycle>,
+        phases: List<Phase>,
+        now: LocalDateTime,
+        combinations: List<Combination> = emptyList(),
+    ): List<NotificationEvent> {
         val active = cycles.filter { !it.archived && it.notificationsEnabled }
         val horizonEnd = now.plusDays(HORIZON_DAYS)
-        return (entryEvents(active, phases, now, horizonEnd) + overlapEvents(active, phases, now, horizonEnd))
+        return (
+            entryEvents(active, phases, now, horizonEnd) +
+                overlapEvents(active, phases, now, horizonEnd) +
+                combinationEvents(cycles, combinations, now, horizonEnd)
+            )
             .sortedWith(compareBy<NotificationEvent> { it.fireAt }.thenBy { it.key })
     }
 
     /**
-     * True when some unmuted cycle has an hourly (not "all day") segment in a phase with notifications on:
-     * only then the app needs exact alarms.
+     * True when some unmuted cycle has an hourly (not "all day") segment in a phase with notifications on
+     * (or in a notifying combination): only then the app needs exact alarms.
      */
-    fun needsExactAlarms(cycles: List<Cycle>, phases: List<Phase>): Boolean {
+    fun needsExactAlarms(cycles: List<Cycle>, phases: List<Phase>, combinations: List<Combination> = emptyList()): Boolean {
         val notifying = phases.filter { it.notifyOnEntry || it.notifyOnOverlap }.mapTo(hashSetOf()) { it.id }
-        return cycles.any { cycle ->
+        val byId = cycles.associateBy { it.id }
+        val inCombinations = combinations.filter { it.notify }.flatMap { it.conditions }.any { condition ->
+            val cycle = byId[condition.cycleId] ?: return@any false
+            !cycle.archived && cycle.notificationsEnabled &&
+                cycle.segments.any { !it.allDay && it.phaseId == condition.phaseId }
+        }
+        return inCombinations || cycles.any { cycle ->
             !cycle.archived && cycle.notificationsEnabled &&
                 cycle.segments.any { !it.allDay && it.phaseId in notifying }
+        }
+    }
+
+    /**
+     * Combination windows: a warning [Combination.leadTimeMin] before and a notification at the start.
+     * A combination with a muted cycle stays silent (muting covers everything the cycle is in).
+     */
+    private fun combinationEvents(
+        cycles: List<Cycle>,
+        combinations: List<Combination>,
+        now: LocalDateTime,
+        horizonEnd: LocalDateTime,
+    ): List<NotificationEvent> = buildList {
+        val byId = cycles.associateBy { it.id }
+        for (combination in combinations.filter { it.notify }) {
+            if (CombinationEngine.problem(combination, byId) != null) continue
+            val cycleIds = combination.conditions.map { it.cycleId }
+            if (cycleIds.any { byId[it]?.notificationsEnabled != true }) continue
+            val lead = combination.leadTimeMin.toLong().coerceAtLeast(0)
+            for (window in CombinationEngine.windows(combination, byId, now, horizonEnd.plusMinutes(lead + 1))) {
+                if (window.start <= now) continue
+                val notificationKey = "combination|${combination.id}|${window.start}"
+                val exact = cycleIds.any { id -> !isAllDayAt(byId.getValue(id), window.start) }
+                fun event(suffix: String, fireAt: LocalDateTime, isLead: Boolean) = NotificationEvent(
+                    key = "$notificationKey|$suffix",
+                    notificationKey = notificationKey,
+                    kind = NotificationKind.COMBINATION,
+                    fireAt = fireAt,
+                    eventAt = window.start,
+                    phaseId = "",
+                    cycleIds = cycleIds,
+                    isLeadTime = isLead,
+                    exact = exact,
+                    combinationId = combination.id,
+                    eventEnd = window.end,
+                )
+                val warnAt = window.start.minusMinutes(lead)
+                if (lead > 0 && warnAt > now && warnAt <= horizonEnd) add(event("lead", warnAt, isLead = true))
+                if (window.start <= horizonEnd) add(event("now", window.start, isLead = false))
+            }
         }
     }
 

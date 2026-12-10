@@ -5,6 +5,8 @@ import org.junit.Test
 import pl.syzygy.domain.DAY
 import pl.syzygy.domain.at
 import pl.syzygy.domain.fixed
+import pl.syzygy.domain.model.Combination
+import pl.syzygy.domain.model.CombinationCondition
 import pl.syzygy.domain.phase
 import pl.syzygy.domain.rest
 import pl.syzygy.domain.seg
@@ -54,6 +56,16 @@ class ImportPlannerTest {
         val plan = plan(mapOf("p2" to ConflictChoice.CREATE_NEW))
         assertEquals(listOf("szczyt (2)", "Wzrost"), plan.phases.map { it.name })
         assertEquals(listOf("p2", "p3", "p1"), plan.cycles.single().segments.map { it.phaseId })
+    }
+
+    @Test
+    fun `combinations follow merged phases and are not imported twice`() {
+        val combination = Combination("K", "K", listOf(CombinationCondition("c1", "p1"), CombinationCondition("c2", "p2")))
+        val withCombination = imported.copy(combinations = listOf(combination))
+        val merged = ImportPlanner.planAppend(listOf(existingPeak), listOf(existingCycle), withCombination, emptyMap()) { "n" }
+        assertEquals(listOf("p1", "p1"), merged.combinations.single().conditions.map { it.phaseId })
+        val again = ImportPlanner.planAppend(listOf(existingPeak), listOf(existingCycle), withCombination, emptyMap(), setOf("K")) { "n" }
+        assertEquals(emptyList<Combination>(), again.combinations)
     }
 
     @Test

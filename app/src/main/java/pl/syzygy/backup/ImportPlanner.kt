@@ -1,5 +1,6 @@
 package pl.syzygy.backup
 
+import pl.syzygy.domain.model.Combination
 import pl.syzygy.domain.model.Cycle
 import pl.syzygy.domain.model.Phase
 
@@ -17,6 +18,8 @@ data class AppendPlan(
     val cycles: List<Cycle>,
     /** Cycles already on the phone (same UUID), not imported again. */
     val skippedCycles: Int,
+    /** New combinations (those already on the phone are skipped), phases mapped like in segments. */
+    val combinations: List<Combination> = emptyList(),
 )
 
 /**
@@ -39,6 +42,7 @@ object ImportPlanner {
         existingCycles: List<Cycle>,
         imported: BackupContent,
         choices: Map<String, ConflictChoice>,
+        existingCombinationIds: Set<String> = emptySet(),
         newId: () -> String,
     ): AppendPlan {
         val existingPhaseIds = existingPhases.mapTo(hashSetOf()) { it.id }
@@ -74,7 +78,13 @@ object ImportPlanner {
                 },
             )
         }
-        return AppendPlan(newPhases, newCycles, imported.cycles.size - newCycles.size)
+        // Combinations: matched by UUID like cycles. Their cycles are on the phone after the import (existing or new).
+        val newCombinations = imported.combinations.filter { it.id !in existingCombinationIds }.map { combination ->
+            combination.copy(
+                conditions = combination.conditions.map { it.copy(phaseId = phaseIdMap.getValue(it.phaseId)) },
+            )
+        }
+        return AppendPlan(newPhases, newCycles, imported.cycles.size - newCycles.size, newCombinations)
     }
 
     /** "Szczyt" -> "Szczyt (2)", "Szczyt (3)"... while the name is taken. */
