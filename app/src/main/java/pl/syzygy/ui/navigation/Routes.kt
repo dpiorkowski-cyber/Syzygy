@@ -11,3 +11,7 @@ data object PhasesRoute
 
 @Serializable
 data object SettingsRoute
+
+/** Cycle form. [cycleId] null = new cycle. */
+@Serializable
+data class CycleFormRoute(val cycleId: String? = null)

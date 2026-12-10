@@ -43,6 +43,13 @@ android {
         compose = true
     }
 
+    bundle {
+        // The app always runs in Polish (see AppLocale), so all language resources must stay in the bundle.
+        language {
+            enableSplit = false
+        }
+    }
+
     testOptions {
         unitTests.all {
             // Unusual default zone (UTC+14): a test that silently depends on the computer's zone fails here.

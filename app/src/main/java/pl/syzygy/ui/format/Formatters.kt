@@ -1,0 +1,59 @@
+package pl.syzygy.ui.format
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import pl.syzygy.R
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val POLISH = Locale.forLanguageTag("pl-PL")
+private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", POLISH)
+private val DATE_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", POLISH)
+private val TIME = DateTimeFormatter.ofPattern("HH:mm", POLISH)
+
+fun formatDate(date: LocalDate): String = DATE.format(date)
+
+fun formatTime(time: LocalTime): String = TIME.format(time)
+
+/** Date with time, or only the date when the time is midnight. */
+fun formatDateTime(dateTime: LocalDateTime): String =
+    if (dateTime.toLocalTime() == LocalTime.MIDNIGHT) DATE.format(dateTime) else DATE_TIME.format(dateTime)
+
+/**
+ * Start and end of a range for people. Ranges end exclusively, so a range of whole days ending at midnight
+ * shows its last day ("10 gru 2026" - "6 sty 2027" for a range ending on 7 Jan at 0:00).
+ */
+fun formatRange(start: LocalDateTime, end: LocalDateTime): Pair<String, String> {
+    val wholeDays = start.toLocalTime() == LocalTime.MIDNIGHT && end.toLocalTime() == LocalTime.MIDNIGHT
+    return if (wholeDays && end.toLocalDate() > start.toLocalDate()) {
+        formatDate(start.toLocalDate()) to formatDate(end.toLocalDate().minusDays(1))
+    } else {
+        formatDateTime(start) to formatDateTime(end)
+    }
+}
+
+/** Duration as "6 d 3 godz. 20 min" (zero parts are skipped). */
+@Composable
+fun durationText(minutes: Long): String {
+    if (minutes <= 0) return stringResource(R.string.duration_zero)
+    val days = minutes / DurationUnit.DAYS.minutes
+    val hours = minutes % DurationUnit.DAYS.minutes / DurationUnit.HOURS.minutes
+    val mins = minutes % DurationUnit.HOURS.minutes
+    return listOfNotNull(
+        days.takeIf { it > 0 }?.let { stringResource(R.string.duration_days, it) },
+        hours.takeIf { it > 0 }?.let { stringResource(R.string.duration_hours, it) },
+        mins.takeIf { it > 0 }?.let { stringResource(R.string.duration_minutes, it) },
+    ).joinToString(" ")
+}
+
+@Composable
+fun unitLabel(unit: DurationUnit): String = stringResource(
+    when (unit) {
+        DurationUnit.MINUTES -> R.string.unit_minutes
+        DurationUnit.HOURS -> R.string.unit_hours
+        DurationUnit.DAYS -> R.string.unit_days
+    },
+)

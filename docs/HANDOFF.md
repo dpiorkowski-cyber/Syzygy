@@ -1,21 +1,36 @@
 # HANDOFF
 
-branch: phase-2-time-engine
-step: 2 - silnik czasu (zrobione, czeka na "dalej")
+branch: phase-3-phases-and-form
+step: 3 - katalog faz i formularz cyklu (zrobione, czeka na "dalej")
 updated: 2026-12-10
 
 ## Stan
 
-- Krok 1 (szkielet) na gałęzi `phase-1-skeleton`.
-- Krok 2 (silnik czasu) na gałęzi `phase-2-time-engine`, odgałęzionej od `phase-1-skeleton`.
-  `testDebugUnitTest` (61 testów), `assembleDebug` i `lintDebug` przechodzą.
-- Nic nie jest jeszcze zmergowane do `main`.
+- Gałęzie idą łańcuchem: `phase-1-skeleton` -> `phase-2-time-engine` -> `phase-3-phases-and-form`.
+  Nic nie jest jeszcze zmergowane do `main`.
+- Krok 3: 81 testów, `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze (zrzuty w `screenshots/`,
+  poza gitem): dodawanie/edycja/usuwanie faz z zastępstwem, formularz cyklu stałego i kalendarzowego, tworzenie fazy
+  z formularza, podgląd osi, walidacja blokuje zapis, edycja istniejącego cyklu.
 
 ## Następny krok
 
-Krok 3: katalog faz i formularz cyklu z walidacją i podglądem osi. Wymaga: mapowania encji Room na modele domenowe
-(`data`), repozytoriów, ViewModeli, ekranów, tekstów błędów walidacji w `strings.xml`.
-Po kroku: instalacja na telefonie i zrzut ekranu (telefon musi być podłączony).
+Krok 4: ekran główny (lista cykli z bieżącą fazą i czasem do zmiany, mini oś we wspólnym oknie tydzień/miesiąc/rok
+z linią "teraz", pasek "Teraz" z nakładaniami, przycisk dodania, zmiana kolejności przeciąganiem) i szczegóły cyklu
+(pełna oś okresu ze znacznikiem "teraz", odcinki, najbliższe zmiany, edycja, wyciszenie, archiwizacja).
+Obecny `ui/cycles/CyclesScreen` to tymczasowa lista do zastąpienia. `TimelineBar` jest gotowy do ponownego użycia.
+
+## Krok 3 - co jest gdzie
+
+- `data/db/Mappers.kt`: encje <-> modele domenowe. `data/repository/`: `PhaseRepository` (usuwanie z zastępstwem
+  w jednej transakcji), `CycleRepository` (zapis cyklu z odcinkami w transakcji, nowy cykl na koniec listy).
+- `ui/format/`: `DurationUnit`, `DurationInput` (liczba + jednostka -> minuty), formatowanie dat po polsku,
+  `formatRange` (koniec zakresu pełnodniowego pokazany jako ostatni dzień).
+- `ui/phases/`: `PhaseDraft` (walidacja: nazwa, unikalna nazwa bez względu na wielkość liter, próg >= 2,
+  wyprzedzenie), `PhaseStyle` (14 kolorów, 24 emoji), `PhaseEditorDialog` (wspólny dla katalogu i formularza),
+  `PhasesScreen` + `PhasesViewModel`.
+- `ui/cycleform/`: `CycleDraft` (czysta logika formularza, pilnuje "wypełnia resztę"), `CycleFormViewModel`
+  (podgląd: pierwszy okres cyklu stałego albo bieżący okres kalendarzowego), `CycleFormScreen`.
+- `AppLocale`: aplikacja zawsze działa po polsku (odmiana liczebników); w `bundle` wyłączony podział językowy.
 
 ## Silnik czasu (pakiet `domain`)
 
@@ -47,6 +62,13 @@ Po kroku: instalacja na telefonie i zrzut ekranu (telefon musi być podłączony
 - **Cykl kalendarzowy:** ostatni odcinek zawsze wypełnia resztę (walidacja wymaga flagi). Odcinki przed nim muszą być
   krótsze (ściśle) niż 7 / 28 / 365 dni, żeby ostatni dostał coś także w najkrótszym okresie.
 - **Cykl stały:** odcinek "wypełnia resztę" może być w dowolnym miejscu.
+- **Wyciszone cykle** nie liczą się do nakładań nigdzie (także pasek "Teraz"); wyszukiwanie je uwzględnia.
+  Potwierdzone przez użytkownika po kroku 2 (razem z zasadami "cały dzień" i "ściśle krótsze niż okres").
+- **Ikony faz to emoji** (`PhaseStyle.icons`), pole `icon` przechowuje sam znak.
+- **Uprawnienie powiadomień** (krok 6) trzeba będzie prosić przy pierwszym zaznaczeniu flagi powiadomień
+  w `PhaseEditorDialog`.
+- **Testy repozytoriów na Room w pamięci** (`SPEC.md`) wymagają Robolectric albo testów na emulatorze - nowa
+  zależność, czeka na decyzję użytkownika. Na razie testowane: mapowanie encji i cała logika formularzy.
 - **Testy** zawsze w strefie `Pacific/Kiritimati` (UTC+14, ustawione w `app/build.gradle.kts`), żeby wyłapać
   zależność od strefy komputera.
 
@@ -54,8 +76,11 @@ Po kroku: instalacja na telefonie i zrzut ekranu (telefon musi być podłączony
 
 - `JAVA_HOME` i `ANDROID_HOME` są w profilu użytkownika, ale bieżąca sesja VS Code ich nie widzi. Przed `gradlew`:
   `$env:JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'; $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"`
-- `adb`: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`. Telefon jeszcze nie podłączony (potrzebny od kroku 3).
+- `adb`: `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`. Użytkownik nie ma telefonu z Androidem:
+  UI sprawdzamy na emulatorze `Medium_Phone_API_37.0` (Android 37, angielski system), uruchamianym bez okna:
+  `emulator -avd Medium_Phone_API_37.0 -no-window -no-audio -no-boot-anim -no-snapshot-save`.
+  Ewentualnie APK dla testera z Androidem.
 
 ## Blokery
 
-Brak. Od kroku 3 potrzebny telefon przez USB.
+Decyzja: Robolectric (testy Room w pamięci w `testDebugUnitTest`) czy testy na emulatorze (`androidTest`).

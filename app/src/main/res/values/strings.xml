@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
   <string name="app_name">Syzygy</string>
 
   <!-- Nawigacja -->
@@ -8,8 +8,142 @@
   <string name="title_settings">Ustawienia</string>
   <string name="action_back">Wstecz</string>
 
-  <!-- Ekrany tymczasowe (do zastąpienia w kolejnych krokach) -->
-  <string name="placeholder_cycles">Tu pojawi się lista cykli, pasek „Teraz” i wspólna oś czasu.</string>
-  <string name="placeholder_phases">Tu pojawi się katalog faz.</string>
+  <!-- Wspólne akcje -->
+  <string name="action_save">Zapisz</string>
+  <string name="action_cancel">Anuluj</string>
+  <string name="action_delete">Usuń</string>
+  <string name="action_ok">OK</string>
+  <string name="action_move_up">Przesuń wyżej</string>
+  <string name="action_move_down">Przesuń niżej</string>
+  <string name="action_remove_segment">Usuń odcinek</string>
+
+  <!-- Czas trwania -->
+  <string name="unit_minutes">min</string>
+  <string name="unit_hours">godz.</string>
+  <string name="unit_days">dni</string>
+  <string name="duration_days">%1$d d</string>
+  <string name="duration_hours" tools:ignore="PluralsCandidate">%1$d godz.</string>
+  <string name="duration_minutes">%1$d min</string>
+  <string name="duration_zero">0 min</string>
+
+  <!-- Lista cykli (tymczasowa, pełny ekran główny w kroku 4) -->
+  <string name="cycles_empty">Nie masz jeszcze żadnego cyklu. Dodaj pierwszy przyciskiem +.</string>
+  <string name="cycles_add">Dodaj cykl</string>
+  <string name="cycle_summary">%1$s · %2$s</string>
+  <string name="cycle_summary_fixed">Co %1$s, od %2$s</string>
+  <string name="cycle_summary_week">Co tydzień, od poniedziałku</string>
+  <string name="cycle_summary_month">Co miesiąc, od 1. dnia</string>
+  <string name="cycle_summary_year">Co rok, od 1 stycznia</string>
+  <plurals name="cycle_segment_count">
+    <item quantity="one">%d odcinek</item>
+    <item quantity="few">%d odcinki</item>
+    <item quantity="many">%d odcinków</item>
+    <item quantity="other">%d odcinka</item>
+  </plurals>
+
+  <!-- Formularz cyklu -->
+  <string name="cycle_form_new">Nowy cykl</string>
+  <string name="cycle_form_edit">Edycja cyklu</string>
+  <string name="cycle_name">Nazwa</string>
+  <string name="cycle_time_type">Rodzaj cyklu</string>
+  <string name="time_type_fixed">Stała długość</string>
+  <string name="time_type_calendar">Kalendarzowy</string>
+  <string name="cycle_length">Długość cyklu</string>
+  <string name="cycle_start">Start</string>
+  <string name="cycle_start_time">Godzina startu</string>
+  <string name="calendar_unit">Okres</string>
+  <string name="calendar_unit_week">Tydzień</string>
+  <string name="calendar_unit_month">Miesiąc</string>
+  <string name="calendar_unit_year">Rok</string>
+  <string name="calendar_unit_hint_week">Każdy okres zaczyna się w poniedziałek o 0:00.</string>
+  <string name="calendar_unit_hint_month">Każdy okres zaczyna się 1. dnia miesiąca o 0:00.</string>
+  <string name="calendar_unit_hint_year">Każdy okres zaczyna się 1 stycznia o 0:00.</string>
+  <string name="segments">Odcinki</string>
+  <string name="segment_number">Odcinek %1$d</string>
+  <string name="segment_add">Dodaj odcinek</string>
+  <string name="segment_pick_phase">Wybierz fazę</string>
+  <string name="segment_duration">Czas trwania</string>
+  <string name="segment_all_day">Cały dzień</string>
+  <string name="segment_fills_rest">Wypełnia resztę</string>
+  <string name="segment_fills_rest_calendar">Wypełnia resztę okresu (zawsze ostatni odcinek)</string>
+  <string name="segment_rest_length">Reszta cyklu: %1$s</string>
+  <string name="preview">Podgląd osi</string>
+  <string name="preview_fixed">Pierwszy okres cyklu</string>
+  <string name="preview_calendar">Bieżący okres</string>
+  <string name="preview_unavailable">Podgląd pojawi się, gdy długość i start będą poprawne.</string>
+  <string name="range_from_to">%1$s - %2$s</string>
+
+  <!-- Błędy walidacji cyklu -->
+  <string name="error_blank_name">Podaj nazwę cyklu.</string>
+  <string name="error_no_segments">Dodaj co najmniej jeden odcinek.</string>
+  <string name="error_missing_start">Ustaw datę startu.</string>
+  <string name="error_invalid_length">Podaj długość cyklu większą od zera.</string>
+  <string name="error_missing_unit">Wybierz okres: tydzień, miesiąc albo rok.</string>
+  <string name="error_missing_phase">Odcinek %1$d: wybierz fazę.</string>
+  <string name="error_invalid_duration">Odcinek %1$d: podaj czas trwania większy od zera.</string>
+  <string name="error_multiple_fills_rest">Tylko jeden odcinek może wypełniać resztę.</string>
+  <string name="error_last_must_fill_rest">W cyklu kalendarzowym ostatni odcinek wypełnia resztę okresu.</string>
+  <string name="error_sum_mismatch">Odcinki trwają razem %1$s, a cykl %2$s. Popraw czasy albo zaznacz „Wypełnia resztę” przy jednym odcinku.</string>
+  <string name="error_segments_too_long">Odcinki trwają razem %1$s i nie zostawiają miejsca na odcinek, który wypełnia resztę (cykl trwa %2$s).</string>
+  <string name="error_too_long_week">Odcinki przed ostatnim trwają razem %1$s. W cyklu tygodniowym muszą być krótsze niż 7 dni, żeby został czas na ostatni odcinek.</string>
+  <string name="error_too_long_month">Odcinki przed ostatnim trwają razem %1$s. W cyklu miesięcznym muszą być krótsze niż 28 dni, żeby ostatni odcinek zmieścił się także w lutym.</string>
+  <string name="error_too_long_year">Odcinki przed ostatnim trwają razem %1$s. W cyklu rocznym muszą być krótsze niż 365 dni, żeby został czas na ostatni odcinek.</string>
+  <string name="error_all_day_not_whole_days">Odcinek %1$d: „Cały dzień” musi trwać pełne dni.</string>
+  <string name="error_all_day_not_at_midnight">Odcinek %1$d: „Cały dzień” musi zaczynać się o północy, więc odcinki przed nim muszą trwać pełne dni.</string>
+  <string name="error_all_day_needs_midnight_cycle">Cykl z odcinkami „Cały dzień” musi startować o północy i trwać pełne dni.</string>
+
+  <!-- Katalog faz -->
+  <string name="phases_empty">Katalog faz jest pusty. Dodaj pierwszą fazę przyciskiem +.</string>
+  <string name="phases_add">Dodaj fazę</string>
+  <plurals name="phase_usage">
+    <item quantity="one">Używana w %d odcinku</item>
+    <item quantity="few">Używana w %d odcinkach</item>
+    <item quantity="many">Używana w %d odcinkach</item>
+    <item quantity="other">Używana w %d odcinka</item>
+  </plurals>
+  <string name="phase_unused">Nieużywana</string>
+  <string name="phase_notify_summary_entry">wejście</string>
+  <string name="phase_notify_summary_overlap">nakładanie od %1$d</string>
+  <string name="phase_notify_summary">Powiadomienia: %1$s</string>
+  <string name="phase_new_inline">Nowa faza…</string>
+
+  <!-- Edytor fazy -->
+  <string name="phase_editor_new">Nowa faza</string>
+  <string name="phase_editor_edit">Edycja fazy</string>
+  <string name="phase_name">Nazwa</string>
+  <string name="phase_color">Kolor</string>
+  <string name="phase_icon">Ikona</string>
+  <string name="phase_notify_entry">Powiadamiaj o wejściu cyklu w tę fazę</string>
+  <string name="phase_notify_overlap">Powiadamiaj o nakładaniu się cykli w tej fazie</string>
+  <string name="phase_threshold">Próg nakładania</string>
+  <string name="phase_threshold_hint">Nakładanie liczy się, gdy co najmniej tyle cykli jest naraz w tej fazie.</string>
+  <plurals name="phase_threshold_value">
+    <item quantity="one">%d cykl naraz</item>
+    <item quantity="few">%d cykle naraz</item>
+    <item quantity="many">%d cykli naraz</item>
+    <item quantity="other">%d cyklu naraz</item>
+  </plurals>
+  <string name="phase_threshold_decrease">Zmniejsz próg</string>
+  <string name="phase_threshold_increase">Zwiększ próg</string>
+  <string name="phase_lead_time">Wyprzedzenie powiadomień</string>
+  <string name="phase_lead_time_hint">0 oznacza powiadomienie tylko w momencie zdarzenia.</string>
+  <string name="phase_error_blank_name">Podaj nazwę fazy.</string>
+  <string name="phase_error_duplicate_name">Faza o tej nazwie już istnieje.</string>
+  <string name="phase_error_threshold">Próg musi wynosić co najmniej 2.</string>
+  <string name="phase_error_lead_time">Podaj wyprzedzenie jako liczbę całkowitą, 0 lub więcej.</string>
+
+  <!-- Usuwanie fazy -->
+  <string name="phase_delete_title">Usunąć fazę „%1$s”?</string>
+  <string name="phase_delete_confirm">Faza nie jest używana w żadnym cyklu.</string>
+  <plurals name="phase_delete_replace">
+    <item quantity="one">Faza jest używana w %d odcinku. Wybierz fazę, która ją zastąpi.</item>
+    <item quantity="few">Faza jest używana w %d odcinkach. Wybierz fazę, która ją zastąpi.</item>
+    <item quantity="many">Faza jest używana w %d odcinkach. Wybierz fazę, która ją zastąpi.</item>
+    <item quantity="other">Faza jest używana w %d odcinka. Wybierz fazę, która ją zastąpi.</item>
+  </plurals>
+  <string name="phase_delete_no_candidates">Faza jest używana w cyklach, a nie ma innej fazy, która mogłaby ją zastąpić. Najpierw dodaj inną fazę.</string>
+  <string name="phase_delete_replace_and_delete">Zastąp i usuń</string>
+
+  <!-- Ekrany tymczasowe -->
   <string name="placeholder_settings">Tu pojawią się ustawienia kalendarza, osi czasu i uprawnień.</string>
 </resources>
