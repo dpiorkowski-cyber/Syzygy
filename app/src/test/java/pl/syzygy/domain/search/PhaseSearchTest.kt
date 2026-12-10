@@ -59,4 +59,30 @@ class PhaseSearchTest {
         assertEquals(3, results.single().intervals.size)
         assertEquals(TimeInterval(h(50), h(56)), results.single().intervals.last())
     }
+
+    @Test
+    fun `stay made of several segments is shown whole, also beyond the searched range`() {
+        // "X" for 10 h + 5 h back to back, then "O". Searching "now" in the first segment shows 0-15 h.
+        val twoSegments = fixed("T", day, DAY, seg("X", 10 * HOUR), seg("X", 5 * HOUR), rest("O"))
+        val result = PhaseSearch.search(listOf(twoSegments), "X", h(3), h(3).plusMinutes(1)).single()
+        assertEquals(listOf(TimeInterval(h(0), h(15))), result.intervals)
+        assertEquals(h(24), result.nextEntry)
+        assertEquals(false, result.alwaysInPhase)
+    }
+
+    @Test
+    fun `stay crossing the period boundary is merged`() {
+        // "X" at the end of one period and the start of the next: 20-24 h + 0-2 h of the next day.
+        val wrap = fixed("W", day, DAY, seg("X", 2 * HOUR), seg("O", 18 * HOUR), rest("X"))
+        val result = PhaseSearch.search(listOf(wrap), "X", h(25), h(25).plusMinutes(1)).single()
+        assertEquals(listOf(TimeInterval(h(20), h(26))), result.intervals)
+    }
+
+    @Test
+    fun `cycle with only this phase is marked as always in phase`() {
+        val single = fixed("S", day, DAY, rest("X"))
+        val result = PhaseSearch.search(listOf(single), "X", h(30), h(30).plusMinutes(1)).single()
+        assertEquals(true, result.alwaysInPhase)
+        assertEquals(null, result.nextEntry)
+    }
 }

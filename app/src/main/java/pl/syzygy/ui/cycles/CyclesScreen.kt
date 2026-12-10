@@ -60,7 +60,7 @@ import pl.syzygy.domain.model.TimelineWindow
 import pl.syzygy.ui.components.PhaseBadge
 import pl.syzygy.ui.components.PlaceholderScreen
 import pl.syzygy.ui.components.TimelineBar
-import pl.syzygy.ui.format.formatRange
+import pl.syzygy.ui.format.rangeText
 import pl.syzygy.ui.format.untilText
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -84,9 +84,8 @@ fun CyclesScreen(
             Column(Modifier.fillMaxSize()) {
                 NowBar(state.overlaps, onOpenOverlap)
                 WindowSwitch(state.window, viewModel::pickWindow)
-                val (from, to) = formatRange(range.start, range.end)
                 Text(
-                    stringResource(R.string.range_from_to, from, to),
+                    rangeText(range.start, range.end),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = ROW_PADDING, vertical = 4.dp),

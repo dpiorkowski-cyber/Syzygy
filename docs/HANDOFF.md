@@ -1,22 +1,33 @@
 # HANDOFF
 
-branch: phase-4-main-screen
-step: 4 - ekran główny i szczegóły cyklu (zrobione)
+branch: phase-5-phases-search
+step: 5 - zakładka Fazy i wyszukiwanie (zrobione)
 updated: 2026-12-10
 
 ## Stan
 
-- Gałęzie idą łańcuchem: `phase-1-skeleton` -> `phase-2-time-engine` -> `phase-3-phases-and-form` -> `phase-4-main-screen`.
+- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-4-main-screen` -> `phase-5-phases-search`.
   Nic nie jest jeszcze zmergowane do `main`.
-- Krok 4: 100 testów, `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze: pasek "Teraz" z chipem
-  nakładania, przełącznik tydzień/miesiąc/rok, linia "teraz" przez listę, przeciąganie (kolejność przetrwa restart),
-  szczegóły cyklu, wyciszenie (baner), archiwizacja i przywracanie (sekcja "Zarchiwizowane"), edycja ze szczegółów.
+- Krok 5: 107 testów, `assembleDebug` i `lintDebug` przechodzą. UI sprawdzone na emulatorze: licznik "N cykli teraz"
+  na zakładce Fazy, wyszukiwanie z trzech wejść (chip w pasku "Teraz", licznik na zakładce Fazy, lupa na górnym
+  pasku), tryby teraz / dzień / zakres, cykl z jedną fazą ("cały czas w tej fazie").
+- Na emulatorze cykl "Sen" ma teraz fazę Szczyt (zmienione do testu nakładań).
 
 ## Następny krok
 
-Krok 5: zakładka Fazy z liczbą cykli w danej fazie teraz oraz ekran wyszukiwania (faza + teraz/dzień/zakres,
-przedziały i następne wejście). Podpiąć `onOpenOverlap` w `SyzygyNavHost` (chip w pasku "Teraz") do wyszukiwania
-z wybraną fazą - teraz tymczasowo otwiera zakładkę Fazy.
+Krok 6: planer powiadomień (AlarmManager, stabilne identyfikatory, dokładne alarmy tylko dla odcinków godzinowych),
+uprawnienia `POST_NOTIFICATIONS` / `SCHEDULE_EXACT_ALARM` proszone przy pierwszej potrzebie (flaga w
+`PhaseEditorDialog`), odbiorniki restartu, zmiany czasu i strefy, kanały.
+
+## Krok 5 - co jest gdzie
+
+- `domain/search/SearchTime.kt`: teraz / dzień / zakres dni -> przedział czasu.
+- `PhaseSearch.search` patrzy o jeden okres szerzej w obie strony, żeby pokazać cały pobyt w fazie (kilka odcinków
+  z rzędu, także przez granicę okresu), a nie tylko część w zakresie. `alwaysInPhase` = cykl ma tylko tę fazę.
+  `PhaseSearch.countsAt` - liczniki dla zakładki Fazy (te same zasady: bez archiwum, z wyciszonymi).
+- `ui/search/`: `SearchViewModel` (faza z trasy albo pierwsza), `SearchScreen` (własny nagłówek w wyborze zakresu,
+  bo domyślny łamał polskie słowa). Wyniki: max 5 przedziałów + "i jeszcze N".
+- `ui/format/rangeText`: zakres jako jeden tekst, jeden dzień bez powtórzenia.
 
 ## Krok 4 - co jest gdzie
 

@@ -193,6 +193,45 @@
   <string name="details_change_in">za %1$s</string>
   <string name="details_not_found">Nie ma takiego cyklu.</string>
 
+  <!-- Zakładka Fazy: liczba cykli teraz -->
+  <plurals name="phase_cycles_now">
+    <item quantity="one">%d cykl teraz</item>
+    <item quantity="few">%d cykle teraz</item>
+    <item quantity="many">%d cykli teraz</item>
+    <item quantity="other">%d cyklu teraz</item>
+  </plurals>
+
+  <!-- Wyszukiwanie -->
+  <string name="title_search">Wyszukiwanie</string>
+  <string name="action_search">Szukaj fazy</string>
+  <string name="search_phase">Faza</string>
+  <string name="search_pick_phase">Wybierz fazę</string>
+  <string name="search_time_now">Teraz</string>
+  <string name="search_time_day">Dzień</string>
+  <string name="search_time_range">Zakres</string>
+  <string name="search_change_date">Zmień</string>
+  <string name="search_range_start">Od</string>
+  <string name="search_range_end">Do</string>
+  <string name="search_now_at">Teraz, %1$s</string>
+  <plurals name="search_result_count">
+    <item quantity="one">%d cykl w tej fazie</item>
+    <item quantity="few">%d cykle w tej fazie</item>
+    <item quantity="many">%d cykli w tej fazie</item>
+    <item quantity="other">%d cyklu w tej fazie</item>
+  </plurals>
+  <string name="search_empty">Żaden cykl nie jest w tej fazie w wybranym czasie.</string>
+  <string name="search_no_phases">Nie masz jeszcze żadnej fazy. Dodaj ją w zakładce Fazy.</string>
+  <string name="search_next_entry">Następne wejście: %1$s (za %2$s)</string>
+  <string name="search_no_next_entry">Brak kolejnego wejścia w tę fazę</string>
+  <string name="search_always">Cały czas w tej fazie (cykl ma tylko tę fazę)</string>
+  <string name="search_always_from">Cały czas w tej fazie od %1$s (cykl ma tylko tę fazę)</string>
+  <plurals name="search_more_intervals">
+    <item quantity="one">i jeszcze %d przedział</item>
+    <item quantity="few">i jeszcze %d przedziały</item>
+    <item quantity="many">i jeszcze %d przedziałów</item>
+    <item quantity="other">i jeszcze %d przedziału</item>
+  </plurals>
+
   <!-- Ekrany tymczasowe -->
   <string name="placeholder_settings">Tu pojawią się ustawienia kalendarza, osi czasu i uprawnień.</string>
 </resources>

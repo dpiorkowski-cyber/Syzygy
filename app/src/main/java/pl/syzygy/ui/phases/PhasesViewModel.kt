@@ -10,13 +10,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pl.syzygy.data.repository.CycleRepository
 import pl.syzygy.data.repository.PhaseRepository
 import pl.syzygy.domain.model.Phase
+import pl.syzygy.domain.search.PhaseSearch
+import pl.syzygy.ui.common.minuteTicker
+import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
 
-/** A phase in the catalog with the number of segments that use it. */
-data class PhaseItem(val phase: Phase, val usageCount: Int)
+/** A phase in the catalog with the number of segments that use it and the number of cycles in it right now. */
+data class PhaseItem(val phase: Phase, val usageCount: Int, val cyclesNow: Int = 0)
 
 /** Deleting a phase: plain confirmation, or choosing a replacement when segments use it. */
 sealed interface DeleteRequest {
@@ -40,16 +44,23 @@ data class PhasesUiState(
 @HiltViewModel
 class PhasesViewModel @Inject constructor(
     private val phaseRepository: PhaseRepository,
+    cycleRepository: CycleRepository,
+    clock: Clock,
 ) : ViewModel() {
 
     private val local = MutableStateFlow(PhasesUiState())
 
+    private val countsNow = combine(cycleRepository.observeActiveCycles(), clock.minuteTicker()) { cycles, now ->
+        PhaseSearch.countsAt(cycles, now)
+    }
+
     val state: StateFlow<PhasesUiState> = combine(
         phaseRepository.observePhases(),
         phaseRepository.observeUsage(),
+        countsNow,
         local,
-    ) { phases, usage, ui ->
-        ui.copy(items = phases.map { PhaseItem(it, usage[it.id] ?: 0) }, loaded = true)
+    ) { phases, usage, counts, ui ->
+        ui.copy(items = phases.map { PhaseItem(it, usage[it.id] ?: 0, counts[it.id] ?: 0) }, loaded = true)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhasesUiState())
 
     private val phases: List<Phase> get() = state.value.items.map { it.phase }

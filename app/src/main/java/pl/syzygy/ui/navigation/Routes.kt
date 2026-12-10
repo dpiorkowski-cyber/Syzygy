@@ -18,3 +18,7 @@ data class CycleFormRoute(val cycleId: String? = null)
 
 @Serializable
 data class CycleDetailsRoute(val cycleId: String)
+
+/** Search. [phaseId] null = start with the first phase. */
+@Serializable
+data class SearchRoute(val phaseId: String? = null)

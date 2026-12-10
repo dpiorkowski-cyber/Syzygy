@@ -49,7 +49,7 @@ import pl.syzygy.ui.components.PlaceholderScreen
 import pl.syzygy.ui.components.TimelineBar
 import pl.syzygy.ui.format.durationText
 import pl.syzygy.ui.format.formatDateTime
-import pl.syzygy.ui.format.formatRange
+import pl.syzygy.ui.format.rangeText
 import pl.syzygy.ui.format.untilText
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -245,9 +245,8 @@ private fun PeriodSection(state: CycleDetailsUiState, now: LocalDateTime) {
             colorOf = { id -> state.phases[id]?.let { Color(it.color) } ?: unknownColor },
             now = now.takeIf { it in period },
         )
-        val (from, to) = formatRange(period.start, period.end)
         Text(
-            if (from == to) from else stringResource(R.string.range_from_to, from, to),
+            rangeText(period.start, period.end),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

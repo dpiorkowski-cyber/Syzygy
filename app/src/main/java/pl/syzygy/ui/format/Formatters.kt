@@ -35,6 +35,13 @@ fun formatRange(start: LocalDateTime, end: LocalDateTime): Pair<String, String> 
     }
 }
 
+/** [formatRange] as one text: "10 gru 2026 - 16 gru 2026", or a single date for a one-day range. */
+@Composable
+fun rangeText(start: LocalDateTime, end: LocalDateTime): String {
+    val (from, to) = formatRange(start, end)
+    return if (from == to) from else stringResource(R.string.range_from_to, from, to)
+}
+
 /** Duration as "6 d 3 godz. 20 min" (zero parts are skipped). */
 @Composable
 fun durationText(minutes: Long): String {

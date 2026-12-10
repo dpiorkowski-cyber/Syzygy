@@ -29,6 +29,7 @@ import pl.syzygy.ui.cycleform.CycleFormScreen
 import pl.syzygy.ui.cycles.CyclesScreen
 import pl.syzygy.ui.details.CycleDetailsScreen
 import pl.syzygy.ui.phases.PhasesScreen
+import pl.syzygy.ui.search.SearchScreen
 import pl.syzygy.ui.settings.SettingsScreen
 
 private enum class TopLevelTab(
@@ -63,6 +64,9 @@ fun SyzygyNavHost() {
                 TopAppBar(
                     title = { Text(stringResource(R.string.app_name)) },
                     actions = {
+                        IconButton(onClick = { navController.navigate(SearchRoute()) { launchSingleTop = true } }) {
+                            Icon(painterResource(R.drawable.ic_search), stringResource(R.string.action_search))
+                        }
                         IconButton(onClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } }) {
                             Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.title_settings))
                         }
@@ -100,14 +104,13 @@ fun SyzygyNavHost() {
                 CyclesScreen(
                     onAddCycle = { navController.navigate(CycleFormRoute()) },
                     onOpenCycle = { id -> navController.navigate(CycleDetailsRoute(id)) },
-                    // Search with a phase preselected arrives in step 5; for now the Phases tab.
-                    onOpenOverlap = {
-                        navController.navigate(PhasesRoute) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onOpenOverlap = { phaseId -> navController.navigate(SearchRoute(phaseId)) },
+                )
+            }
+            composable<SearchRoute> {
+                SearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenCycle = { id -> navController.navigate(CycleDetailsRoute(id)) },
                 )
             }
             composable<CycleDetailsRoute> {
@@ -116,7 +119,9 @@ fun SyzygyNavHost() {
                     onEdit = { id -> navController.navigate(CycleFormRoute(id)) },
                 )
             }
-            composable<PhasesRoute> { PhasesScreen() }
+            composable<PhasesRoute> {
+                PhasesScreen(onSearchPhase = { phaseId -> navController.navigate(SearchRoute(phaseId)) })
+            }
             composable<SettingsRoute> { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable<CycleFormRoute> { CycleFormScreen(onDone = { navController.popBackStack() }) }
         }

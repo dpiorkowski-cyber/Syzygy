@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,9 +40,12 @@ import pl.syzygy.domain.model.Phase
 import pl.syzygy.ui.components.PhaseBadge
 import pl.syzygy.ui.components.PlaceholderScreen
 
-/** Phase catalog: list, add, edit, delete with a replacement phase. Counts "in this phase now" come in step 5. */
+/** Phase catalog: list with "cycles in this phase now", add, edit, delete with a replacement phase. */
 @Composable
-fun PhasesScreen(viewModel: PhasesViewModel = hiltViewModel()) {
+fun PhasesScreen(
+    onSearchPhase: (phaseId: String) -> Unit,
+    viewModel: PhasesViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize()) {
@@ -50,7 +54,11 @@ fun PhasesScreen(viewModel: PhasesViewModel = hiltViewModel()) {
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                 items(state.items, key = { it.phase.id }) { item ->
-                    PhaseRow(item, onClick = { viewModel.startEdit(item.phase) })
+                    PhaseRow(
+                        item,
+                        onClick = { viewModel.startEdit(item.phase) },
+                        onSearch = { onSearchPhase(item.phase.id) },
+                    )
                     HorizontalDivider()
                 }
             }
@@ -85,7 +93,7 @@ fun PhasesScreen(viewModel: PhasesViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun PhaseRow(item: PhaseItem, onClick: () -> Unit) {
+private fun PhaseRow(item: PhaseItem, onClick: () -> Unit, onSearch: () -> Unit) {
     val phase = item.phase
     val notify = listOfNotNull(
         stringResource(R.string.phase_notify_summary_entry).takeIf { phase.notifyOnEntry },
@@ -108,6 +116,15 @@ private fun PhaseRow(item: PhaseItem, onClick: () -> Unit) {
             }
         },
         leadingContent = { PhaseBadge(phase.color, phase.icon) },
+        trailingContent = {
+            // Number of cycles in this phase now; opens the search for this phase.
+            TextButton(onClick = onSearch) {
+                Text(
+                    pluralStringResource(R.plurals.phase_cycles_now, item.cyclesNow, item.cyclesNow),
+                    fontWeight = if (item.cyclesNow > 0) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
+        },
         modifier = Modifier.clickable(onClick = onClick),
     )
 }
