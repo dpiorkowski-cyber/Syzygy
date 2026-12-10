@@ -59,6 +59,11 @@ Budujemy całość w jednym wydaniu, ale dokładnie w tej kolejności. Jeden kro
 6. Planer powiadomień, uprawnienia, odbiorniki restartu i zmiany czasu
 7. Eksport do kalendarza (CalendarContract)
 8. Eksport i import JSON, reguły Auto Backup
+9. Kombinacje faz (model, migracja bazy 1 -> 2, okna, ekrany, powiadomienia, JSON)
+10. Dzienne podsumowanie
+11. Import startu cyklu z kalendarza
+12. Widżet (RemoteViews, bez nowych bibliotek)
+13. Wersja release podpisana kluczem właściciela, APK i lista testów dla testera
 
 Po kroku 2 pokaż mi listę testów i ich wynik, zanim przejdziesz do UI.
 
@@ -91,6 +96,7 @@ Kod i identyfikatory po angielsku, wszystkie teksty w UI po polsku w `strings.xm
 | Cykl o stałej długości / kalendarzowy | `TimeType.FIXED` / `TimeType.CALENDAR` |
 | Jednostka kalendarzowa | `CalendarUnit.WEEK / MONTH / YEAR` |
 | WpisKalendarza | `CalendarEntry` |
+| Kombinacja / WarunekKombinacji / okno kombinacji | `Combination` / `CombinationCondition` / `CombinationWindow` |
 
 Package aplikacji: `pl.syzygy` (do zmiany przed pierwszym commitem, jeśli zechcę).
 
