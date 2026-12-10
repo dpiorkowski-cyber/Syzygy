@@ -1,7 +1,7 @@
 # HANDOFF
 
 branch: phase-13-release
-step: 13 - release dla testera (kod gotowy; czeka na klucz użytkownika i podpisany APK)
+step: 13 - release dla testera (zrobione; APK w dist/, PR do main)
 updated: 2026-12-10
 
 ## Stan
@@ -17,7 +17,7 @@ updated: 2026-12-10
   podsumowanie przyszło o wybranej godzinie, następne od razu zaplanowane na jutro.
 - Krok 11: 177 testów, build i lint przechodzą, sprawdzone na emulatorze (szczegóły niżej).
 - Krok 12: 181 testów, build i lint przechodzą, widżet sprawdzony na emulatorze (szczegóły niżej).
-- Krok 13: 182 testy, build i lint przechodzą. Na emulatorze jest teraz wersja release (klucz testowy) z danymi
+- Krok 13: 182 testy, build i lint przechodzą. Na emulatorze jest teraz podpisana wersja release z danymi
   testera - przed instalacją debug trzeba ją odinstalować (inny podpis).
 - Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
@@ -37,9 +37,10 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Użytkownik uruchamia `.\scripts\create-release-key.ps1` (klucz i hasło tylko u niego, w `%USERPROFILE%\.syzygy\`).
-Potem `.\scripts\build-tester-release.ps1` -> `dist\Syzygy-0.9.0\` (APK + lista + dane testowe), sprawdzenie
-podpisanego APK na emulatorze, push gałęzi i jeden PR do `main` z `phase-13-release`.
+Wszystkie kroki 1-13 są zrobione. Paczka dla testera: `dist\Syzygy-0.9.0\` (APK podpisany kluczem właściciela,
+lista testów, dane testowe), sprawdzona na emulatorze na czystej instalacji. Zostaje: przegląd i scalenie PR
+z `phase-13-release` do `main`, poprawki po zgłoszeniach testera. Nową paczkę buduje
+`.\scripts\build-tester-release.ps1` (przy każdym wydaniu podbić `versionCode`).
 
 ## Krok 13 - co jest gdzie (gałąź `phase-13-release`)
 
