@@ -63,6 +63,7 @@ import pl.syzygy.data.settings.Settings
 import pl.syzygy.data.settings.SettingsRepository
 import pl.syzygy.domain.model.TimelineWindow
 import pl.syzygy.notify.Permissions
+import java.time.LocalTime
 import javax.inject.Inject
 
 @HiltViewModel
@@ -100,6 +101,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setSummaryEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setSummaryEnabled(enabled)
+            RescheduleWorker.runNow(context)
+        }
+    }
+
+    fun setSummaryTime(time: LocalTime) {
+        viewModelScope.launch {
+            settingsRepository.setSummaryTimeMinutes(time.hour * 60 + time.minute)
+            RescheduleWorker.runNow(context)
+        }
+    }
+
     companion object {
         const val MIN_HORIZON_WEEKS = 1
         const val MAX_HORIZON_WEEKS = 52
@@ -133,6 +148,13 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         ) {
             settings?.let { current ->
                 TimelineSection(current.timelineWindow, viewModel::setTimelineWindow)
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                SummarySection(
+                    enabled = current.summaryEnabled,
+                    time = current.summaryTime,
+                    onEnabled = viewModel::setSummaryEnabled,
+                    onTime = viewModel::setSummaryTime,
+                )
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 CalendarSection(
                     enabled = current.calendarId != null,

@@ -188,6 +188,9 @@ private fun importSummary(result: ImportResult): String {
     val parts = buildList {
         add(pluralStringResource(R.plurals.backup_cycles, result.cycles, result.cycles))
         add(pluralStringResource(R.plurals.backup_imported_phases, result.phases, result.phases))
+        if (result.combinations > 0) {
+            add(pluralStringResource(R.plurals.backup_combinations, result.combinations, result.combinations))
+        }
         if (result.skippedCycles > 0) {
             add(pluralStringResource(R.plurals.backup_skipped_cycles, result.skippedCycles, result.skippedCycles))
         }
@@ -209,18 +212,18 @@ private fun ModeDialog(pending: PendingImport, onMode: (ImportMode) -> Unit, onD
     var mode by remember { mutableStateOf(ImportMode.APPEND) }
     val cycles = pending.content.cycles.size
     val phases = pending.content.phases.size
+    val combinations = pending.content.combinations.size
+    val contents = buildList {
+        add(pluralStringResource(R.plurals.backup_cycles, cycles, cycles))
+        add(pluralStringResource(R.plurals.backup_phases, phases, phases))
+        if (combinations > 0) add(pluralStringResource(R.plurals.backup_combinations, combinations, combinations))
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_mode_title)) },
         text = {
             Column {
-                Text(
-                    stringResource(
-                        R.string.backup_file_contains,
-                        pluralStringResource(R.plurals.backup_cycles, cycles, cycles),
-                        pluralStringResource(R.plurals.backup_phases, phases, phases),
-                    ),
-                )
+                Text(stringResource(R.string.backup_file_contains, contents.joinToString(", ")))
                 RadioRow(
                     selected = mode == ImportMode.APPEND,
                     title = stringResource(R.string.backup_mode_append),

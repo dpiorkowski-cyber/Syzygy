@@ -12,6 +12,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import pl.syzygy.calendar.CalendarSync
+import pl.syzygy.widget.WidgetUpdater
 import java.util.concurrent.TimeUnit
 
 /**
@@ -24,12 +25,15 @@ class RescheduleWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val scheduler: NotificationScheduler,
     private val calendarSync: CalendarSync,
+    private val widgetUpdater: WidgetUpdater,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         scheduler.reschedule()
         // The calendar must not stop notifications: a calendar error only fails this part.
         runCatching { calendarSync.sync() }
+        // The widget shows the same data: refresh it after every change, restart and time change.
+        runCatching { widgetUpdater.updateAll() }
         return Result.success()
     }
 

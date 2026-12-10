@@ -12,6 +12,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import pl.syzygy.data.db.CalendarDatabase
+import pl.syzygy.data.db.Migrations
 import pl.syzygy.data.db.SyzygyDatabase
 import pl.syzygy.data.db.dao.CalendarEntryDao
 import pl.syzygy.data.db.dao.CycleDao
@@ -41,6 +42,7 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): SyzygyDatabase =
         Room.databaseBuilder(context, SyzygyDatabase::class.java, SyzygyDatabase.FILE_NAME)
+            .addMigrations(*Migrations.ALL)
             .build()
 
     @Provides

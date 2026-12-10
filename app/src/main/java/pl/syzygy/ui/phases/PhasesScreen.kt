@@ -18,13 +18,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,12 +41,34 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.syzygy.R
 import pl.syzygy.domain.model.Phase
+import pl.syzygy.ui.combinations.CombinationsList
 import pl.syzygy.ui.components.PhaseBadge
 import pl.syzygy.ui.components.PlaceholderScreen
 
-/** Phase catalog: list with "cycles in this phase now", add, edit, delete with a replacement phase. */
+/** The Phases tab: two cards, the phase catalog and the combinations (SPEC.md "Ekrany"). */
 @Composable
 fun PhasesScreen(
+    onSearchPhase: (phaseId: String) -> Unit,
+    onOpenCombination: (combinationId: String) -> Unit,
+    onAddCombination: () -> Unit,
+) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        PrimaryTabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_phases)) })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_combinations)) })
+        }
+        if (tab == 0) {
+            PhaseCatalog(onSearchPhase)
+        } else {
+            CombinationsList(onOpen = onOpenCombination, onAdd = onAddCombination)
+        }
+    }
+}
+
+/** Phase catalog: list with "cycles in this phase now", add, edit, delete with a replacement phase. */
+@Composable
+private fun PhaseCatalog(
     onSearchPhase: (phaseId: String) -> Unit,
     viewModel: PhasesViewModel = hiltViewModel(),
 ) {

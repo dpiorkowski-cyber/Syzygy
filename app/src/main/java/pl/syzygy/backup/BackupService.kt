@@ -17,7 +17,7 @@ import javax.inject.Singleton
 /** A file read and checked, waiting for the user to pick the import mode. */
 data class PendingImport(val content: BackupContent, val conflicts: List<NameConflict>)
 
-data class ImportResult(val phases: Int, val cycles: Int, val skippedCycles: Int)
+data class ImportResult(val phases: Int, val cycles: Int, val skippedCycles: Int, val combinations: Int = 0)
 
 /**
  * JSON export and import through files picked in the system file picker (no storage permission needed).
@@ -78,15 +78,20 @@ class BackupService @Inject constructor(
         val result = when (mode) {
             ImportMode.REPLACE -> {
                 repository.replaceAll(pending.content)
-                ImportResult(pending.content.phases.size, pending.content.cycles.size, 0)
+                ImportResult(pending.content.phases.size, pending.content.cycles.size, 0, pending.content.combinations.size)
             }
             ImportMode.APPEND -> {
                 val existing = repository.exportAll()
-                val plan = ImportPlanner.planAppend(existing.phases, existing.cycles, pending.content, choices) {
-                    UUID.randomUUID().toString()
-                }
+                val plan = ImportPlanner.planAppend(
+                    existingPhases = existing.phases,
+                    existingCycles = existing.cycles,
+                    imported = pending.content,
+                    choices = choices,
+                    newId = { UUID.randomUUID().toString() },
+                    existingCombinationIds = existing.combinations.mapTo(hashSetOf()) { it.id },
+                )
                 repository.append(plan)
-                ImportResult(plan.phases.size, plan.cycles.size, plan.skippedCycles)
+                ImportResult(plan.phases.size, plan.cycles.size, plan.skippedCycles, plan.combinations.size)
             }
         }
         RescheduleWorker.runNow(context)

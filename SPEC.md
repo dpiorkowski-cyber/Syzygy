@@ -14,12 +14,16 @@ Główne funkcje:
 - Powiadomienia o wejściu cyklu w fazę i o nakładaniu się cykli w tej samej fazie, z wyprzedzeniem
 - Wyszukiwanie cykli w danej fazie teraz, w wybranym dniu albo zakresie dat
 - Eksport faz do osobnego kalendarza w telefonie oraz eksport i import danych w JSON
+- Kombinacje faz: „cykl A w fazie X i cykl B w fazie Y” z wyszukiwaniem okien czasowych i powiadomieniami
+- Dzienne podsumowanie powiadomień o wybranej godzinie
+- Import startu cyklu z wydarzenia w kalendarzu telefonu
+- Widżet na ekran główny z paskiem „Teraz”
 
 Aplikacja działa w całości lokalnie i nie ma uprawnienia INTERNET.
 
 ## Podjęte decyzje
 
-Wszystkie decyzje projektowe są zamknięte. Rozszerzenia odłożone przy decyzjach 1C, 4aC i 6C trafiają razem do jednego pakietu „reguły i kombinacje faz”.
+Wszystkie decyzje projektowe są zamknięte. Rozszerzenia odłożone przy decyzjach 1C, 4aC i 6C trafiają razem do jednego pakietu „reguły i kombinacje faz” (decyzja 9). Decyzje 9-12 dodane 2026-12-10, przed pierwszym testem u testera.
 
 | Nr | Obszar | Wybór |
 | --- | --- | --- |
@@ -35,6 +39,10 @@ Wszystkie decyzje projektowe są zamknięte. Rozszerzenia odłożone przy decyzj
 | 7 | Dane i backup | Auto Backup + eksport/import JSON, bez uprawnienia INTERNET |
 | 8a | Zakres | Wszystko w jednym wydaniu |
 | 8b | Dokładność czasu | Dni i godziny, czas w minutach, z opcją „cały dzień” |
+| 9 | Reguły i kombinacje faz (1C, 4aC, 6C) | Wspólne zapisane kombinacje: 2 lub więcej warunków „cykl + faza”, używane do wyszukiwania okien i do powiadomień |
+| 10 | Dzienne podsumowanie (4bC) | Dodatkowe, włączane w Ustawieniach z wyborem godziny; zwykłe powiadomienia działają dalej |
+| 11 | Widżet | Klasyczny widżet Androida (RemoteViews), bez nowych bibliotek |
+| 12 | Import startu z kalendarza (2bB) | Wybór wydarzenia z kalendarza telefonu ustawia start cyklu o stałej długości |
 
 ## Model danych
 
@@ -46,9 +54,13 @@ Fazy wiszą na odcinkach, a nie bezpośrednio na cyklu, więc jeden cykl może m
 | Cykl | id, nazwa, typCzasu, jednostkaKalendarzowa, długośćMin, start, powiadomieniaWłączone, kolejność, zarchiwizowany | typCzasu: STAŁY albo KALENDARZOWY. Dla STAŁEGO liczą się długośćMin i start, dla KALENDARZOWEGO jednostka: TYDZIEŃ, MIESIĄC, ROK |
 | Odcinek | id, cyklId, fazaId, kolejność, czasTrwaniaMin, całyDzień, wypełniaResztę | Dokładnie jeden odcinek w cyklu może mieć wypełniaResztę, zawsze ostatni w cyklu kalendarzowym |
 | WpisKalendarza | odcinekId, początekWystąpienia, eventId | Mapowanie na wydarzenia w kalendarzu telefonu, potrzebne do aktualizacji i usuwania |
-| Ustawienia | oknoOsiCzasu, horyzontKalendarzaTygodnie, idKalendarza | Pojedynczy wiersz albo DataStore |
+| Kombinacja | id, nazwa, powiadom, wyprzedzenieMin | Okno kombinacji trwa, gdy wszystkie jej warunki są spełnione jednocześnie |
+| WarunekKombinacji | kombinacjaId, kolejność, cyklId, fazaId | Każdy warunek dotyczy innego cyklu. Kombinacja potrzebuje co najmniej 2 warunków |
+| Ustawienia | oknoOsiCzasu, horyzontKalendarzaTygodnie, idKalendarza, podsumowanieWłączone, godzinaPodsumowania | Pojedynczy wiersz albo DataStore |
 
-Usunięcie fazy używanej w odcinkach jest zablokowane, dopóki użytkownik nie wskaże fazy zastępczej. Wyłączenie powiadomień w cyklu wycisza go zarówno dla wejść, jak i dla nakładań.
+Usunięcie fazy używanej w odcinkach jest zablokowane, dopóki użytkownik nie wskaże fazy zastępczej (warunki kombinacji też przechodzą na fazę zastępczą). Wyłączenie powiadomień w cyklu wycisza go dla wejść, nakładań i kombinacji, w których występuje.
+
+Usunięcie cyklu usuwa jego warunki z kombinacji. Kombinacja, której zostało mniej niż 2 warunki albo która ma cykl w archiwum, jest oznaczona jako nieaktywna: nie ma okien ani powiadomień, dopóki użytkownik jej nie poprawi.
 
 ## Model czasu
 
@@ -76,14 +88,20 @@ Cały silnik czasu opiera się na jednej funkcji: `wystąpienia(cykl, od, do)` (
 
 Nakładanie wykrywa przegląd osi czasu (sweep line): wystąpienia wszystkich cykli są sortowane po czasie, a dla każdej fazy liczona jest liczba cykli aktywnych jednocześnie. Nakładanie trwa, dopóki ta liczba jest równa progowi fazy albo wyższa.
 
+**Kombinacje**
+
+Dla każdego warunku liczone są przedziały, w których cykl jest w danej fazie (z funkcji `wystąpienia`, sąsiednie odcinki tej samej fazy scalone). Okna kombinacji to część wspólna przedziałów wszystkich warunków. Wyszukiwanie pokazuje okna w wybranym czasie (teraz, dzień, zakres) i następne okno.
+
 ## Powiadomienia
 
-Aplikacja wysyła dwa rodzaje powiadomień, oba sterowane flagami fazy w katalogu i wyciszane per cykl.
+Aplikacja wysyła cztery rodzaje powiadomień. Wejście i nakładanie są sterowane flagami fazy w katalogu, kombinacje flagą kombinacji, a wszystkie są wyciszane per cykl. Podsumowanie włącza się w Ustawieniach.
 
 | Rodzaj | Kiedy | Przykład treści | Kanał Androida |
 | --- | --- | --- | --- |
 | Wejście w fazę | Wyprzedzenie fazy przed startem odcinka oraz w momencie startu | „Cykl Trening wchodzi w fazę Regeneracja za 1 dzień” | Wejście w fazę |
 | Nakładanie | Wyprzedzenie fazy przed osiągnięciem progu oraz w momencie | „Szczyt: 3 cykle naraz od jutra 8:00 (Trening, Projekt, Sen)” | Nakładanie faz |
+| Kombinacja | Wyprzedzenie kombinacji przed początkiem okna oraz w momencie | „Sen i Trening: kombinacja od jutra 8:00 do 12:00” | Kombinacje |
+| Podsumowanie dnia | Codziennie o wybranej godzinie | „Dziś: 3 zdarzenia” + lista zdarzeń z 24 godzin od tej godziny (wejścia, nakładania, kombinacje z włączonymi powiadomieniami) albo „Dziś bez zdarzeń” | Podsumowanie dnia |
 
 **Planowanie**
 
@@ -97,7 +115,9 @@ Aplikacja wysyła dwa rodzaje powiadomień, oba sterowane flagami fazy w katalog
 - SCHEDULE_EXACT_ALARM (Android 14+): prośba dopiero przy pierwszym odcinku godzinowym. Odcinki „cały dzień” używają niedokładnych alarmów i nie potrzebują tej zgody.
 - RECEIVE_BOOT_COMPLETED: do odtworzenia alarmów po restarcie.
 
-Powiadomienie o nakładaniu pojawia się raz na epizod. Gdy dołącza kolejny cykl, to samo powiadomienie jest aktualizowane zamiast tworzenia nowego. Dotknięcie otwiera wyszukiwanie z tą fazą i tym momentem.
+Powiadomienie o nakładaniu pojawia się raz na epizod. Gdy dołącza kolejny cykl, to samo powiadomienie jest aktualizowane zamiast tworzenia nowego. Dotknięcie otwiera wyszukiwanie z tą fazą i tym momentem. Dotknięcie powiadomienia o kombinacji otwiera jej okna z tym momentem, a podsumowania - aplikację.
+
+Podsumowanie dnia używa dokładnego alarmu, jeśli jest zgoda, a bez niej niedokładnego.
 
 ## Ekrany
 
@@ -107,10 +127,12 @@ Nawigacja ma dwie zakładki na dolnym pasku, Cykle i Fazy, oraz Ustawienia pod i
 | --- | --- | --- |
 | Cykle (główny) | Pasek „Teraz” z aktywnymi nakładaniami (kolor fazy + liczba cykli). Lista cykli: nazwa, bieżąca faza, czas do następnej zmiany, mini oś czasu we wspólnym oknie z jedną pionową linią „teraz” przez całą listę | Przełącznik okna: tydzień, miesiąc, rok. Dotknięcie nakładania otwiera wyszukiwanie. Przycisk dodania cyklu. Zmiana kolejności przeciąganiem |
 | Szczegóły cyklu | Pełna oś jednego okresu cyklu ze znacznikiem „teraz”, lista odcinków, najbliższe zmiany faz | Edycja, wyciszenie powiadomień, archiwizacja, eksport cyklu do JSON |
-| Formularz cyklu | Nazwa, typ czasu, długość i start albo jednostka kalendarzowa, lista odcinków: faza, czas trwania w minutach, godzinach lub dniach, „cały dzień”, „wypełnia resztę”. Podgląd osi na żywo | Wybór fazy z katalogu albo „utwórz nową fazę” bez wychodzenia z formularza. Walidacja sumy odcinków |
-| Fazy | Katalog faz z liczbą cykli, które są w danej fazie teraz | Dodanie i edycja fazy: kolor, ikona, flagi powiadomień, próg, wyprzedzenie |
+| Formularz cyklu | Nazwa, typ czasu, długość i start albo jednostka kalendarzowa, lista odcinków: faza, czas trwania w minutach, godzinach lub dniach, „cały dzień”, „wypełnia resztę”. Podgląd osi na żywo | Wybór fazy z katalogu albo „utwórz nową fazę” bez wychodzenia z formularza. Walidacja sumy odcinków. „Start z kalendarza”: lista wydarzeń z kalendarzy telefonu (90 dni wstecz i do przodu, z wyszukiwaniem), wybór ustawia start (wydarzenie całodniowe = północ) |
+| Fazy | Dwie karty: Fazy i Kombinacje. Katalog faz z liczbą cykli, które są w danej fazie teraz. Lista kombinacji z warunkami i stanem: aktywna teraz do…, następne okno za…, nieaktywna | Dodanie i edycja fazy: kolor, ikona, flagi powiadomień, próg, wyprzedzenie. Dodanie i edycja kombinacji: nazwa, warunki cykl + faza (faza z odcinków tego cyklu), powiadomienie, wyprzedzenie, usunięcie |
 | Wyniki wyszukiwania | Cykle w wybranej fazie z przedziałami czasu i następnym wejściem dla każdego cyklu | Wybór momentu: teraz (domyślnie), dzień, zakres dat |
-| Ustawienia | Eksport do kalendarza i horyzont w tygodniach, domyślne okno osi, stan uprawnień | Eksport i import JSON, prośby o brakujące uprawnienia |
+| Okna kombinacji | Okna, w których wszystkie warunki kombinacji są spełnione, i następne okno | Wybór momentu: teraz (domyślnie), dzień, zakres dat. Edycja kombinacji |
+| Ustawienia | Eksport do kalendarza i horyzont w tygodniach, domyślne okno osi, dzienne podsumowanie i jego godzina, stan uprawnień | Eksport i import JSON, prośby o brakujące uprawnienia |
+| Widżet | Pasek „Teraz” (aktywne nakładania i kombinacje) oraz bieżąca faza i czas do zmiany dla pierwszych cykli z listy | Dotknięcie otwiera aplikację. Odświeżanie po zmianie danych, przy najbliższej zmianie fazy i co 30 minut |
 
 ## Kalendarz i dane
 
@@ -124,7 +146,7 @@ Nawigacja ma dwie zakładki na dolnym pasku, Cykle i Fazy, oraz Ustawienia pod i
 **Kopie i przenoszenie danych**
 
 - Android Auto Backup obejmuje bazę Room i ustawienia, ale wyklucza WpisKalendarza, bo identyfikatory wydarzeń nie przenoszą się między telefonami. Po odtworzeniu eksport buduje kalendarz od nowa.
-- Eksport JSON zawiera wersję schematu, fazy, cykle i odcinki z identyfikatorami UUID. Plik jest zapisywany przez systemowy wybór pliku.
+- Eksport JSON zawiera wersję schematu, fazy, cykle, odcinki i kombinacje z identyfikatorami UUID. Pliki z wcześniejszej wersji schematu (bez kombinacji) dalej się importują. Plik jest zapisywany przez systemowy wybór pliku.
 - Import ma dwa tryby: „zastąp wszystko” oraz „dołącz”. W trybie „dołącz” fazy są dopasowywane po UUID, a przy konflikcie nazw użytkownik wybiera: scal albo utwórz nową.
 - Aplikacja nie deklaruje uprawnienia INTERNET.
 
@@ -159,6 +181,11 @@ Wydanie jest jedno, ale prace idą w kolejności zależności, żeby błędy w s
 6. Planer powiadomień, uprawnienia, odbiorniki restartu i zmiany czasu
 7. Eksport do kalendarza
 8. Eksport i import JSON, reguły Auto Backup
+9. Kombinacje faz: model, migracja bazy, okna, ekrany, powiadomienia, JSON
+10. Dzienne podsumowanie
+11. Import startu cyklu z kalendarza
+12. Widżet
+13. Wersja release podpisana kluczem właściciela, APK i lista testów dla testera
 
 **Kryteria akceptacji**
 
@@ -168,6 +195,11 @@ Wydanie jest jedno, ale prace idą w kolejności zależności, żeby błędy w s
 - [ ] Wyszukiwanie fazy w wybranym dniu zwraca cykle z poprawnymi przedziałami
 - [ ] Eksport JSON i import w trybie „zastąp wszystko” odtwarzają identyczne dane
 - [ ] Wyłączenie eksportu do kalendarza usuwa wszystkie wydarzenia „Syzygy”
+- [ ] Kombinacja dwóch cykli pokazuje okna jako część wspólną ich faz i daje powiadomienie z wyprzedzeniem i w momencie
+- [ ] Podsumowanie dnia przychodzi o wybranej godzinie z listą zdarzeń na 24 godziny
+- [ ] Start cyklu można ustawić z wydarzenia w kalendarzu telefonu
+- [ ] Widżet pokazuje to samo co pasek „Teraz” i odświeża się po zmianie fazy
+- [ ] Aktualizacja z wersji bez kombinacji zachowuje wszystkie dane (migracja bazy)
 
 **Ryzyka**
 
@@ -180,8 +212,4 @@ Wydanie jest jedno, ale prace idą w kolejności zależności, żeby błędy w s
 
 ## Odłożone na później
 
-- Reguły per para cykli: powiadom, gdy cykl A jest w fazie X, a cykl B w fazie Y (1C, 4aC)
-- Zapytania o kombinacje faz z wynikiem jako lista okien czasowych (6C)
-- Dzienne podsumowanie powiadomień o wybranej godzinie (4bC)
-- Import startu cyklu z wydarzeń w kalendarzu (2bB)
-- Widżet na ekran główny telefonu z paskiem „Teraz”
+Brak. Wcześniej odłożone funkcje weszły do zakresu jako decyzje 9-12 i kroki 9-12.

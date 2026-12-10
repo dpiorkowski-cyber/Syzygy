@@ -201,6 +201,49 @@
     <item quantity="other">%d cyklu teraz</item>
   </plurals>
 
+  <!-- Kombinacje -->
+  <string name="tab_combinations">Kombinacje</string>
+  <string name="combinations_empty">Nie masz jeszcze kombinacji. Kombinacja to np. „Sen w fazie Szczyt i Trening w fazie Regeneracja” - aplikacja pokaże, kiedy oba warunki są spełnione naraz. Dodaj ją przyciskiem +.</string>
+  <string name="combinations_add">Dodaj kombinację</string>
+  <string name="combination_condition">%1$s · %2$s</string>
+  <string name="combination_missing">(brak)</string>
+  <string name="combination_active_until">Aktywna teraz: %1$s</string>
+  <string name="combination_next">Następne okno: %1$s</string>
+  <string name="combination_no_window">Brak okna w ciągu najbliższego roku</string>
+  <string name="combination_problem_too_few">Nieaktywna: potrzebne są co najmniej 2 warunki</string>
+  <string name="combination_problem_same_cycle">Nieaktywna: ten sam cykl jest w dwóch warunkach</string>
+  <string name="combination_problem_missing_cycle">Nieaktywna: jeden z cykli został usunięty</string>
+  <string name="combination_problem_archived">Nieaktywna: jeden z cykli jest w archiwum</string>
+  <string name="combination_problem_phase">Nieaktywna: cykl nie ma już tej fazy</string>
+  <string name="combination_not_found">Nie ma takiej kombinacji.</string>
+  <string name="combination_conditions">Warunki</string>
+  <string name="combination_conditions_hint">Okno trwa, gdy wszystkie cykle są naraz w wybranych fazach.</string>
+  <string name="combination_windows_empty">Brak okien w wybranym czasie.</string>
+  <plurals name="combination_windows">
+    <item quantity="one">%d okno</item>
+    <item quantity="few">%d okna</item>
+    <item quantity="many">%d okien</item>
+    <item quantity="other">%d okna</item>
+  </plurals>
+  <string name="combination_next_window">Następne okno: %1$s (za %2$s)</string>
+  <string name="combination_new">Nowa kombinacja</string>
+  <string name="combination_edit">Edycja kombinacji</string>
+  <string name="combination_name">Nazwa</string>
+  <string name="combination_add_condition">Dodaj warunek</string>
+  <string name="combination_remove_condition">Usuń warunek</string>
+  <string name="combination_cycle">Cykl</string>
+  <string name="combination_phase">Faza</string>
+  <string name="combination_pick_cycle">Wybierz cykl</string>
+  <string name="combination_pick_phase">Wybierz fazę</string>
+  <string name="combination_nothing_to_pick">Brak pozycji do wyboru.</string>
+  <string name="combination_notify">Powiadomienia</string>
+  <string name="combination_notify_hint">Z wyprzedzeniem i w momencie, gdy zaczyna się okno</string>
+  <string name="combination_delete_title">Usunąć kombinację?</string>
+  <string name="combination_error_name">Podaj nazwę.</string>
+  <string name="combination_error_too_few">Dodaj co najmniej 2 warunki.</string>
+  <string name="combination_error_incomplete">Wybierz cykl i fazę w każdym warunku.</string>
+  <string name="combination_error_same_cycle">Każdy warunek musi dotyczyć innego cyklu.</string>
+
   <!-- Wyszukiwanie -->
   <string name="title_search">Wyszukiwanie</string>
   <string name="action_search">Szukaj fazy</string>
@@ -258,10 +301,40 @@
     <item quantity="many">%1$s: już %2$d cykli naraz (%3$s)</item>
     <item quantity="other">%1$s: już %2$d cyklu naraz (%3$s)</item>
   </plurals>
+  <string name="channel_combination_name">Kombinacje</string>
+  <string name="channel_combination_description">Gdy zaczyna się okno zapisanej kombinacji faz</string>
+  <string name="notify_and">" i "</string>
+  <string name="notify_combination_lead">%1$s: kombinacja od %2$s do %3$s</string>
+  <string name="notify_combination_now">%1$s: kombinacja od teraz do %2$s</string>
   <string name="notify_when_today">dziś</string>
   <string name="notify_when_today_time">dziś %1$s</string>
   <string name="notify_when_tomorrow">jutra</string>
   <string name="notify_when_tomorrow_time">jutra %1$s</string>
+  <string name="channel_summary_name">Podsumowanie dnia</string>
+  <string name="channel_summary_description">Codziennie o wybranej godzinie: zdarzenia na najbliższe 24 godziny</string>
+  <plurals name="summary_title">
+    <item quantity="one">Dziś: %1$d zdarzenie</item>
+    <item quantity="few">Dziś: %1$d zdarzenia</item>
+    <item quantity="many">Dziś: %1$d zdarzeń</item>
+    <item quantity="other">Dziś: %1$d zdarzenia</item>
+  </plurals>
+  <string name="summary_title_empty">Dziś bez zdarzeń</string>
+  <string name="summary_text_empty">W ciągu 24 godzin nie ma wejść w fazy, nakładań ani kombinacji z powiadomieniami.</string>
+  <string name="summary_tomorrow_time">jutro %1$s</string>
+  <string name="summary_line_entry">%1$s · %2$s: %3$s</string>
+  <plurals name="summary_line_overlap">
+    <item quantity="one">%1$s · %2$s: %3$d cykl naraz</item>
+    <item quantity="few">%1$s · %2$s: %3$d cykle naraz</item>
+    <item quantity="many">%1$s · %2$s: %3$d cykli naraz</item>
+    <item quantity="other">%1$s · %2$s: %3$d cyklu naraz</item>
+  </plurals>
+  <string name="summary_line_combination">%1$s · %2$s (kombinacja do %3$s)</string>
+  <plurals name="summary_more">
+    <item quantity="one">i jeszcze %1$d</item>
+    <item quantity="few">i jeszcze %1$d</item>
+    <item quantity="many">i jeszcze %1$d</item>
+    <item quantity="other">i jeszcze %1$d</item>
+  </plurals>
 
   <!-- Uprawnienia -->
   <string name="perm_exact_title">Dokładne alarmy</string>
@@ -272,6 +345,38 @@
   <!-- Ustawienia -->
   <string name="settings_section_timeline">Oś czasu</string>
   <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <!-- Widżet -->
+  <string name="widget_description">Pasek „Teraz” i bieżące fazy pierwszych cykli</string>
+  <string name="widget_loading">Wczytywanie…</string>
+  <string name="widget_now_empty">Brak nakładań i aktywnych kombinacji</string>
+  <string name="widget_combination">%1$s · do %2$s</string>
+  <string name="widget_status_until">%1$s · do %2$s, potem %3$s</string>
+  <string name="widget_status_starts">Start: %1$s</string>
+  <string name="widget_no_cycles">Brak cykli. Dotknij, żeby dodać pierwszy.</string>
+  <plurals name="widget_more_cycles">
+    <item quantity="one">i jeszcze %1$d cykl</item>
+    <item quantity="few">i jeszcze %1$d cykle</item>
+    <item quantity="many">i jeszcze %1$d cykli</item>
+    <item quantity="other">i jeszcze %1$d cyklu</item>
+  </plurals>
+
+  <!-- Start z kalendarza -->
+  <string name="calendar_start_action">Start z kalendarza</string>
+  <string name="calendar_start_title">Wydarzenie z kalendarza</string>
+  <string name="calendar_start_search">Szukaj wydarzenia</string>
+  <string name="calendar_start_none">Brak wydarzeń w kalendarzach telefonu w ciągu 90 dni wstecz i naprzód.</string>
+  <string name="calendar_start_no_match">Żadne wydarzenie nie pasuje do wyszukiwania.</string>
+  <string name="calendar_start_untitled">(bez tytułu)</string>
+  <string name="calendar_start_all_day">%1$s, cały dzień</string>
+  <string name="calendar_start_denied">Bez dostępu do kalendarza nie da się wybrać wydarzenia. Możesz go przyznać w ustawieniach aplikacji.</string>
+
+  <string name="settings_section_summary">Podsumowanie dnia</string>
+  <string name="settings_summary">Dzienne podsumowanie</string>
+  <string name="settings_summary_off">Wyłączone. Zwykłe powiadomienia działają niezależnie.</string>
+  <string name="settings_summary_on">Codziennie o tej godzinie lista wejść w fazy, nakładań i kombinacji na 24 godziny.</string>
+  <string name="settings_summary_time">Godzina podsumowania</string>
+  <string name="settings_summary_no_permission">Bez zgody na powiadomienia podsumowanie się nie pokaże. Zgodę dasz niżej, w sekcji Uprawnienia.</string>
+  <string name="settings_summary_pick_time">Wybierz godzinę</string>
   <string name="settings_section_calendar">Kalendarz</string>
   <string name="settings_calendar_export">Eksport do kalendarza „Syzygy”</string>
   <string name="settings_calendar_on">Wystąpienia odcinków są w kalendarzu „Syzygy” na tym telefonie (bez synchronizacji z kontem Google).</string>
@@ -312,7 +417,7 @@
   <string name="backup_error_newer">Ten plik pochodzi z nowszej wersji Syzygy. Zaktualizuj aplikację i spróbuj ponownie.</string>
   <string name="backup_error_io">Nie udało się odczytać ani zapisać pliku.</string>
   <string name="backup_mode_title">Jak zaimportować?</string>
-  <string name="backup_file_contains">Plik zawiera: %1$s, %2$s.</string>
+  <string name="backup_file_contains">Plik zawiera: %1$s.</string>
   <string name="backup_mode_append">Dołącz</string>
   <string name="backup_mode_append_hint">Dodaj do tego, co już masz. Cykle, które już są, zostaną pominięte.</string>
   <string name="backup_mode_replace">Zastąp wszystko</string>
@@ -346,6 +451,12 @@
     <item quantity="few">%d cykle pominięte, bo już są</item>
     <item quantity="many">%d cykli pominiętych, bo już są</item>
     <item quantity="other">%d cyklu pominiętego, bo już są</item>
+  </plurals>
+  <plurals name="backup_combinations">
+    <item quantity="one">%d kombinacja</item>
+    <item quantity="few">%d kombinacje</item>
+    <item quantity="many">%d kombinacji</item>
+    <item quantity="other">%d kombinacji</item>
   </plurals>
   <string name="action_export_cycle">Eksportuj do JSON</string>
   <string name="backup_cycle_exported">Cykl zapisany do pliku.</string>

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "phases": [
+    {
+      "id": "test-faza-szczyt",
+      "name": "Szczyt",
+      "color": -1739917,
+      "icon": "🌑",
+      "notifyOnEntry": false,
+      "notifyOnOverlap": false,
+      "overlapThreshold": 2,
+      "leadTimeMin": 1
+    },
+    {
+      "id": "test-faza-wzrost",
+      "name": "Wzrost",
+      "color": -6982195,
+      "icon": "🌱",
+      "notifyOnEntry": false,
+      "notifyOnOverlap": false,
+      "overlapThreshold": 2,
+      "leadTimeMin": 0
+    }
+  ],
+  "cycles": [
+    {
+      "id": "test-cykl-a",
+      "name": "Szybki A",
+      "timeType": "FIXED",
+      "lengthMin": 20,
+      "start": "2026-12-01T00:00",
+      "segments": [
+        {
+          "id": "test-cykl-a-1",
+          "phaseId": "test-faza-szczyt",
+          "durationMin": 8
+        },
+        {
+          "id": "test-cykl-a-2",
+          "phaseId": "test-faza-wzrost",
+          "fillsRest": true
+        }
+      ]
+    },
+    {
+      "id": "test-cykl-b",
+      "name": "Szybki B",
+      "timeType": "FIXED",
+      "lengthMin": 20,
+      "start": "2026-12-01T00:04",
+      "segments": [
+        {
+          "id": "test-cykl-b-1",
+          "phaseId": "test-faza-szczyt",
+          "durationMin": 8
+        },
+        {
+          "id": "test-cykl-b-2",
+          "phaseId": "test-faza-wzrost",
+          "fillsRest": true
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "id": "test-kombinacja",
+      "name": "A i B w szczycie",
+      "notify": false,
+      "leadTimeMin": 1,
+      "conditions": [
+        {
+          "cycleId": "test-cykl-a",
+          "phaseId": "test-faza-szczyt"
+        },
+        {
+          "cycleId": "test-cykl-b",
+          "phaseId": "test-faza-szczyt"
+        }
+      ]
+    }
+  ]
+}

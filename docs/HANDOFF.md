@@ -1,13 +1,25 @@
 # HANDOFF
 
-branch: phase-8-backup
-step: 8 - eksport i import JSON, Auto Backup (zrobione; wszystkie 8 kroków gotowe)
+branch: phase-13-release
+step: 13 - release dla testera (zrobione; APK w dist/, PR do main)
 updated: 2026-12-10
 
 ## Stan
 
-- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-7-calendar` -> `phase-8-backup`.
-  Do `main` idzie jeden Pull Request z `phase-8-backup` (zawiera wszystkie kroki).
+- Kroki 1-8 są w `main` (PR #1 i #2). Kroki 9-13 (kombinacje, podsumowanie, start z kalendarza, widżet, wydanie
+  release dla testera) dopisane do SPEC.md i CLAUDE.md za zgodą użytkownika (commit 423d27c). Gałęzie łańcuchem:
+  `phase-9-combinations` -> `phase-10-summary` -> ... Na końcu jeden PR do `main`.
+- Krok 9: 164 testy, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: migracja bazy 1 -> 2 na
+  prawdziwych danych, tworzenie kombinacji w UI, lista ze statusem, ekran okien, import kombinacji z JSON,
+  planowane alarmy kombinacji (`combination|...` w `scheduled_alarms.txt`).
+- Krok 9, dalej: powiadomienie kombinacji przyszło punktualnie, dotknięcie otwiera ekran okien z momentem.
+- Krok 10: 173 testy, build i lint przechodzą. Na emulatorze: sekcja w Ustawieniach, wybór godziny,
+  podsumowanie przyszło o wybranej godzinie, następne od razu zaplanowane na jutro.
+- Krok 11: 177 testów, build i lint przechodzą, sprawdzone na emulatorze (szczegóły niżej).
+- Krok 12: 181 testów, build i lint przechodzą, widżet sprawdzony na emulatorze (szczegóły niżej).
+- Krok 13: 182 testy, build i lint przechodzą. Na emulatorze jest teraz podpisana wersja release z danymi
+  testera - przed instalacją debug trzeba ją odinstalować (inny podpis).
+- Na emulatorze dodatkowo: cykle "Krotki A" / "Krotki B" (10 min) i kombinacje "Test kombinacji", "Sen i Trening".
 - Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
   "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
   eksport cyklu ze szczegółów, "zastąp wszystko" -> ponowny eksport bajt w bajt identyczny (kryterium ze SPEC.md),
@@ -25,8 +37,86 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Wszystkie kroki z CLAUDE.md są zrobione. Zostaje: przegląd i scalenie PR do `main`, test na prawdziwym telefonie
-(APK dla testera), niesprawdzone na emulatorze: powiadomienie o nakładaniu i zmiana strefy/czasu.
+Wszystkie kroki 1-13 są zrobione. Paczka dla testera: `dist\Syzygy-0.9.0\` (APK podpisany kluczem właściciela,
+lista testów, dane testowe), sprawdzona na emulatorze na czystej instalacji. Zostaje: przegląd i scalenie PR
+z `phase-13-release` do `main`, poprawki po zgłoszeniach testera. Nową paczkę buduje
+`.\scripts\build-tester-release.ps1` (przy każdym wydaniu podbić `versionCode`).
+
+## Krok 13 - co jest gdzie (gałąź `phase-13-release`)
+
+- `app/build.gradle.kts`: wersja 0.9.0 (versionCode 2). Podpis release z pliku
+  `%USERPROFILE%\.syzygy\keystore.properties` (albo `-Psyzygy.signing=<plik>`); bez pliku release jest niepodpisany.
+- `scripts/create-release-key.ps1`: jednorazowo tworzy klucz RSA 4096 (alias `syzygy`, ważny 10000 dni) i plik
+  z hasłem (zapis odporny na znaki specjalne i polskie litery). Hasło nie przechodzi przez wiersz poleceń.
+- `scripts/build-tester-release.ps1`: testy + `assembleRelease`, sprawdzenie podpisu (`apksigner`), paczka
+  w `dist/` (w `.gitignore`).
+- `docs/tester/LISTA_TESTOW.md` (lista dla testera, wg kryteriów ze SPEC.md) i `docs/tester/syzygy-dane-testowe.json`
+  (dwa cykle po 20 min + kombinacja; `BackupCodecTest` pilnuje, że plik się wczytuje).
+- Release z R8 sprawdzony na emulatorze (tymczasowym kluczem testowym): import JSON v2, lista, kombinacje,
+  okna, wyszukiwanie, szczegóły, ustawienia, prośby o uprawnienia, alarmy - bez awarii.
+- Migracji 1 -> 2 tester nie sprawdzi (nie ma starej wersji) - pokrywa ją `MigrationTest` i test na emulatorze
+  z kroku 9.
+
+## Krok 12 - co jest gdzie (gałąź `phase-12-widget`)
+
+- `domain/widget/WidgetPlanner`: nakładania teraz (jak pasek "Teraz"), otwarte okna kombinacji, statusy cykli,
+  `nextRefresh` = najbliższa zmiana fazy albo start któregoś cyklu (wtedy też zaczynają się i kończą nakładania
+  i okna kombinacji).
+- `widget/WidgetUpdater`: RemoteViews (`layout/widget_syzygy.xml`, `widget_row.xml`), czasy jako godziny
+  ("do 14:05"), nie odliczanie - między odświeżeniami odliczanie by się zestarzało. Liczba cykli zależy od
+  wysokości widżetu (RemoteViews nie mierzy, więc liczone w dp ze stałych w `WidgetUpdater`), reszta jako
+  "i jeszcze N cykli". Odświeżenie przy zmianie fazy: niedokładny alarm `RTC` (bez budzenia telefonu).
+- `widget/SyzygyWidgetProvider`: `onUpdate` (co 30 min, `updatePeriodMillis`), zmiana rozmiaru, `ACTION_REFRESH`.
+  Zależności przez Hilt `@EntryPoint`. `RescheduleWorker` odświeża widżet po każdej zmianie danych, restarcie
+  i zmianie czasu.
+- Kolory widżetu w `values/colors.xml` i `values-night/colors.xml` (RemoteViews nie korzysta z motywu Compose).
+- Na emulatorze: widżet dodany na ekran główny, pokazuje to samo co pasek "Teraz" + kombinacje, sam odświeżył
+  się przy zmianie fazy i po aktualizacji aplikacji.
+
+## Krok 11 - co jest gdzie (gałąź `phase-11-calendar-start`)
+
+- `domain/calendar/PhoneEvents`: `localStart` (wydarzenie całodniowe = północ jego dnia, czytane w UTC jak
+  w CalendarContract; inne w strefie telefonu), `search` (bez względu na wielkość liter, najbliższe "teraz"
+  najpierw, ta sama nazwa o tej samej godzinie w dwóch kalendarzach - raz).
+- `calendar/PhoneCalendarReader`: `CalendarContract.Instances` (rozwija wydarzenia powtarzające się),
+  +-90 dni, bez kalendarza "Syzygy" (konto LOCAL).
+- UI: przycisk "Start z kalendarza" pod startem cyklu stałego, `READ_CALENDAR` proszone przy pierwszym kliknięciu,
+  po odmowie komunikat. `ui/cycleform/CalendarStartDialog` (wyszukiwanie + lista).
+- Na emulatorze: kalendarz testowy "Domowy" (konto Test/LOCAL) z wydarzeniami "Pierwszy dzień cyklu",
+  "Urlop" (całodniowe), "Trening". Sprawdzone: lista, wyszukiwanie, wybór całodniowego (00:00) i z godziną,
+  odmowa zgody.
+
+## Krok 10 - co jest gdzie (gałąź `phase-10-summary`)
+
+- `domain/notify/DailySummaryPlanner`: `nextAt` (najbliższa godzina podsumowania ściśle po "teraz"), `next` -
+  zdarzenia planera z 24 h od tej godziny, bez wyprzedzeń i aktualizacji nakładań. Działa na wyniku
+  `NotificationPlanner.plan`, więc wyciszone cykle i fazy bez powiadomień same odpadają.
+- `Settings.summaryEnabled` / `summaryTimeMinutes` (domyślnie 8:00) w DataStore.
+- `NotificationScheduler`: jeden alarm `summary|<data>` poza limitem 200, zawsze "dokładny" (bez zgody spada na
+  niedokładny w `AlarmScheduler`), `replanAfter = true` - po pokazaniu planuje następny dzień. Kanał
+  "Podsumowanie dnia", dotknięcie -> `DeepLink.Home`. Treść: `NotificationTexts.summary` (max 7 zdarzeń +
+  "i jeszcze N", bo rozwinięte powiadomienie mieści ok. 10 linii; zdarzenia następnego dnia z "jutro").
+- UI: `ui/settings/SummarySection` (przełącznik + `TimePicker` w oknie). Włączenie podsumowania liczy się jako
+  potrzeba powiadomień w `PermissionGate`, więc prośba o zgodę przychodzi sama (raz).
+
+## Krok 9 - co jest gdzie (gałąź `phase-9-combinations`)
+
+- `domain/model/Combination` + `CombinationCondition` (min. 2 warunki "cykl + faza").
+- `domain/combination/CombinationEngine`: `problem` (za mało warunków, ten sam cykl 2 razy, brak cyklu, cykl
+  w archiwum, faza spoza cyklu), `windows` = część wspólna scalonych przedziałów faz (`phaseIntervals`) z marginesem
+  najdłuższego okresu, `windowAt`, `nextWindow` (szuka do 400 dni). Wyciszone cykle się liczą.
+- Baza v2: tabele `combination` i `combination_condition` (klucze obce CASCADE do cyklu i fazy, więc usunięcie
+  cyklu usuwa warunki). `data/db/Migrations.MIGRATION_1_2` - SQL skopiowany ze `schemas/.../2.json`;
+  `MigrationTest` buduje bazę v1 z `1.json` i sprawdza dane po migracji. Usuwanie fazy z zastępstwem przepina też
+  warunki (`CombinationDao.reassignPhase`).
+- Powiadomienia: `NotificationKind.COMBINATION` (wyprzedzenie + moment), kanał "Kombinacje", pomijane gdy kombinacja
+  ma problem albo któryś cykl jest wyciszony. Dotknięcie -> `DeepLink.Combination` (ekran okien z momentem).
+  `DeepLink` przerobiony na jedną klasę z `putExtras` / `from`.
+- JSON: `schemaVersion` 2 z listą `combinations`; pliki v1 dalej się wczytują. "Dołącz" pomija kombinacje, które
+  już są (ten sam UUID).
+- UI: zakładka Fazy ma karty Fazy / Kombinacje (`ui/combinations/CombinationsList`), ekran okien
+  (`CombinationWindowsScreen`, ten sam wybór czasu co wyszukiwanie - wydzielony `ui/search/SearchTimeSelector`),
+  formularz (`CombinationFormScreen` + `CombinationDraft`).
 
 ## Krok 8 - co jest gdzie (gałąź `phase-8-backup`)
 

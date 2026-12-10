@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.syzygy.R
+import pl.syzygy.data.repository.CombinationRepository
 import pl.syzygy.data.repository.CycleRepository
 import pl.syzygy.data.repository.PhaseRepository
 import pl.syzygy.data.settings.SettingsRepository
@@ -33,7 +34,7 @@ import javax.inject.Inject
 
 data class PermissionNeeds(
     val loaded: Boolean = false,
-    /** Some phase has a notification flag on. */
+    /** Some phase or combination has a notification flag on, or the daily summary is on. */
     val notifications: Boolean = false,
     /** Some unmuted cycle has an hourly segment in such a phase. */
     val exactAlarms: Boolean = false,
@@ -45,18 +46,21 @@ data class PermissionNeeds(
 class PermissionsViewModel @Inject constructor(
     cycleRepository: CycleRepository,
     phaseRepository: PhaseRepository,
+    combinationRepository: CombinationRepository,
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     val needs: StateFlow<PermissionNeeds> = combine(
         cycleRepository.observeActiveCycles(),
         phaseRepository.observePhases(),
+        combinationRepository.observeCombinations(),
         settingsRepository.settings,
-    ) { cycles, phases, settings ->
+    ) { cycles, phases, combinations, settings ->
         PermissionNeeds(
             loaded = true,
-            notifications = phases.any { it.notifyOnEntry || it.notifyOnOverlap },
-            exactAlarms = NotificationPlanner.needsExactAlarms(cycles, phases),
+            notifications = phases.any { it.notifyOnEntry || it.notifyOnOverlap } || combinations.any { it.notify } ||
+                settings.summaryEnabled,
+            exactAlarms = NotificationPlanner.needsExactAlarms(cycles, phases, combinations),
             notificationsAsked = settings.notificationPermissionAsked,
             exactAlarmsAsked = settings.exactAlarmPermissionAsked,
         )

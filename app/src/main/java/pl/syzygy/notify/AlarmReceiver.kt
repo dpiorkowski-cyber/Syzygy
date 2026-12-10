@@ -8,7 +8,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import pl.syzygy.R
 import pl.syzygy.ui.navigation.DeepLink
-import java.time.LocalDateTime
 
 /** Shows the notification of an alarm. The text was prepared when the alarm was planned. */
 class AlarmReceiver : BroadcastReceiver() {
@@ -20,7 +19,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val channel = intent.getStringExtra(EXTRA_CHANNEL) ?: return
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
         val text = intent.getStringExtra(EXTRA_TEXT) ?: return
-        val link = readLink(intent) ?: return
+        val link = DeepLink.from(intent) ?: return
 
         val tap = PendingIntent.getActivity(
             context,
@@ -48,9 +47,6 @@ class AlarmReceiver : BroadcastReceiver() {
         private const val EXTRA_CHANNEL = "channel"
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_TEXT = "text"
-        private const val EXTRA_LINK_CYCLE = "link_cycle"
-        private const val EXTRA_LINK_PHASE = "link_phase"
-        private const val EXTRA_LINK_AT = "link_at"
         private const val EXTRA_REPLAN_AFTER = "replan_after"
 
         fun putPayload(intent: Intent, alarm: PlannedAlarm) {
@@ -59,21 +55,7 @@ class AlarmReceiver : BroadcastReceiver() {
             intent.putExtra(EXTRA_CHANNEL, alarm.channelId)
             intent.putExtra(EXTRA_TITLE, alarm.title)
             intent.putExtra(EXTRA_TEXT, alarm.text)
-            when (val link = alarm.link) {
-                is DeepLink.Cycle -> intent.putExtra(EXTRA_LINK_CYCLE, link.cycleId)
-                is DeepLink.Search -> {
-                    intent.putExtra(EXTRA_LINK_PHASE, link.phaseId)
-                    intent.putExtra(EXTRA_LINK_AT, link.at.toString())
-                }
-            }
-        }
-
-        private fun readLink(intent: Intent): DeepLink? {
-            intent.getStringExtra(EXTRA_LINK_CYCLE)?.let { return DeepLink.Cycle(it) }
-            val phase = intent.getStringExtra(EXTRA_LINK_PHASE) ?: return null
-            val at = intent.getStringExtra(EXTRA_LINK_AT)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
-                ?: return null
-            return DeepLink.Search(phase, at)
+            DeepLink.putExtras(intent, alarm.link)
         }
     }
 }

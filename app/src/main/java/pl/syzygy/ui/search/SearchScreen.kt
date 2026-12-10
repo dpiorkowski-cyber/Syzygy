@@ -59,15 +59,10 @@ import pl.syzygy.ui.format.formatDate
 import pl.syzygy.ui.format.formatDateTime
 import pl.syzygy.ui.format.rangeText
 import pl.syzygy.ui.format.untilText
-import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
 private const val MAX_INTERVALS_SHOWN = 5
-
-private enum class TimeMode { NOW, DAY, RANGE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,8 +73,6 @@ fun SearchScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showPhasePicker by remember { mutableStateOf(false) }
-    var showDayPicker by remember { mutableStateOf(false) }
-    var showRangePicker by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -106,15 +99,7 @@ fun SearchScreen(
                     .fillMaxSize(),
             ) {
                 item(key = "phase") { PhaseField(phase, onClick = { showPhasePicker = true }) }
-                item(key = "time") {
-                    TimeField(
-                        time = state.time,
-                        now = now,
-                        onNow = { viewModel.pickTime(SearchTime.Now) },
-                        onDay = { showDayPicker = true },
-                        onRange = { showRangePicker = true },
-                    )
-                }
+                item(key = "time") { SearchTimeSelector(state.time, now, viewModel::pickTime) }
                 item(key = "count") {
                     Text(
                         if (state.results.isEmpty()) {
@@ -144,27 +129,6 @@ fun SearchScreen(
             onDismiss = { showPhasePicker = false },
         )
     }
-    val today = state.now?.toLocalDate()
-    if (showDayPicker && today != null) {
-        DayPickerDialog(
-            initial = (state.time as? SearchTime.Day)?.date ?: today,
-            onPick = {
-                viewModel.pickTime(SearchTime.Day(it))
-                showDayPicker = false
-            },
-            onDismiss = { showDayPicker = false },
-        )
-    }
-    if (showRangePicker) {
-        RangePickerDialog(
-            initial = state.time as? SearchTime.Range,
-            onPick = { first, last ->
-                viewModel.pickTime(SearchTime.Range(first, last))
-                showRangePicker = false
-            },
-            onDismiss = { showRangePicker = false },
-        )
-    }
 }
 
 @Composable
@@ -176,56 +140,6 @@ private fun PhaseField(phase: Phase, onClick: () -> Unit) {
             leadingContent = { PhaseBadge(phase.color, phase.icon) },
             trailingContent = { Icon(painterResource(R.drawable.ic_expand_more), stringResource(R.string.search_pick_phase)) },
         ) { Text(phase.name, style = MaterialTheme.typography.titleMedium) }
-    }
-}
-
-@Composable
-private fun TimeField(
-    time: SearchTime,
-    now: LocalDateTime,
-    onNow: () -> Unit,
-    onDay: () -> Unit,
-    onRange: () -> Unit,
-) {
-    // A moment from a notification is none of the three: no button is selected.
-    val mode = when (time) {
-        SearchTime.Now -> TimeMode.NOW
-        is SearchTime.Day -> TimeMode.DAY
-        is SearchTime.Range -> TimeMode.RANGE
-        is SearchTime.Moment -> null
-    }
-    val options = listOf(
-        Triple(TimeMode.NOW, R.string.search_time_now, onNow),
-        Triple(TimeMode.DAY, R.string.search_time_day, onDay),
-        Triple(TimeMode.RANGE, R.string.search_time_range, onRange),
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, (option, label, onClick) ->
-                SegmentedButton(
-                    selected = mode == option,
-                    onClick = onClick,
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                ) { Text(stringResource(label)) }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(48.dp)) {
-            val range = time.range(now)
-            Text(
-                when (time) {
-                    SearchTime.Now -> stringResource(R.string.search_now_at, formatDateTime(now))
-                    is SearchTime.Moment -> stringResource(R.string.search_at, formatDateTime(time.at))
-                    else -> rangeText(range.start, range.end)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            if (mode == TimeMode.DAY || mode == TimeMode.RANGE) {
-                TextButton(onClick = if (mode == TimeMode.DAY) onDay else onRange) {
-                    Text(stringResource(R.string.search_change_date))
-                }
-            }
-        }
     }
 }
 
@@ -313,67 +227,3 @@ private fun PhasePickerDialog(phases: List<Phase>, onPick: (String) -> Unit, onD
     )
 }
 
-// The Material date pickers work in UTC milliseconds; only the date part matters here.
-private fun LocalDate.toPickerMillis(): Long = atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
-
-private fun Long.toPickerDate(): LocalDate = Instant.ofEpochMilli(this).atOffset(ZoneOffset.UTC).toLocalDate()
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DayPickerDialog(initial: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initial.toPickerMillis())
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = { pickerState.selectedDateMillis?.let { onPick(it.toPickerDate()) } ?: onDismiss() },
-            ) { Text(stringResource(R.string.action_ok)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    ) { DatePicker(state = pickerState) }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun RangePickerDialog(
-    initial: SearchTime.Range?,
-    onPick: (LocalDate, LocalDate) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val pickerState = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = initial?.first?.toPickerMillis(),
-        initialSelectedEndDateMillis = initial?.last?.toPickerMillis(),
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                enabled = pickerState.selectedStartDateMillis != null,
-                onClick = {
-                    val start = pickerState.selectedStartDateMillis?.toPickerDate() ?: return@TextButton
-                    // A range with only the first day picked is a one-day range.
-                    val end = pickerState.selectedEndDateMillis?.toPickerDate() ?: start
-                    onPick(start, end)
-                },
-            ) { Text(stringResource(R.string.action_ok)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    ) {
-        // The default headline is too large for the dialog and breaks Polish words; a smaller one fits.
-        val start = pickerState.selectedStartDateMillis?.toPickerDate()?.let(::formatDate)
-            ?: stringResource(R.string.search_range_start)
-        val end = pickerState.selectedEndDateMillis?.toPickerDate()?.let(::formatDate)
-            ?: stringResource(R.string.search_range_end)
-        DateRangePicker(
-            state = pickerState,
-            modifier = Modifier.weight(1f),
-            headline = {
-                Text(
-                    stringResource(R.string.range_from_to, start, end),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 64.dp, end = 12.dp, bottom = 12.dp),
-                )
-            },
-        )
-    }
-}
