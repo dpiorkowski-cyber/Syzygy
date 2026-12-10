@@ -1,0 +1,53 @@
+package pl.syzygy.data.settings
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import pl.syzygy.domain.model.TimelineWindow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class SettingsRepository @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+) {
+    val settings: Flow<Settings> = dataStore.data.map { prefs ->
+        Settings(
+            timelineWindow = prefs[Keys.TIMELINE_WINDOW]
+                ?.let { name -> TimelineWindow.entries.firstOrNull { it.name == name } }
+                ?: TimelineWindow.WEEK,
+            calendarHorizonWeeks = prefs[Keys.CALENDAR_HORIZON_WEEKS]
+                ?: Settings.DEFAULT_CALENDAR_HORIZON_WEEKS,
+            calendarId = prefs[Keys.CALENDAR_ID],
+        )
+    }
+
+    suspend fun setTimelineWindow(window: TimelineWindow) {
+        dataStore.edit { it[Keys.TIMELINE_WINDOW] = window.name }
+    }
+
+    suspend fun setCalendarHorizonWeeks(weeks: Int) {
+        dataStore.edit { it[Keys.CALENDAR_HORIZON_WEEKS] = weeks }
+    }
+
+    suspend fun setCalendarId(id: Long?) {
+        dataStore.edit { prefs ->
+            if (id == null) prefs.remove(Keys.CALENDAR_ID) else prefs[Keys.CALENDAR_ID] = id
+        }
+    }
+
+    private object Keys {
+        val TIMELINE_WINDOW = stringPreferencesKey("timeline_window")
+        val CALENDAR_HORIZON_WEEKS = intPreferencesKey("calendar_horizon_weeks")
+        val CALENDAR_ID = longPreferencesKey("calendar_id")
+    }
+
+    companion object {
+        const val FILE_NAME = "settings"
+    }
+}

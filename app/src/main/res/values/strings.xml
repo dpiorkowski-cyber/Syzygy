@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Syzygy</string>
+
+  <!-- Nawigacja -->
+  <string name="tab_cycles">Cykle</string>
+  <string name="tab_phases">Fazy</string>
+  <string name="title_settings">Ustawienia</string>
+  <string name="action_back">Wstecz</string>
+
+  <!-- Ekrany tymczasowe (do zastąpienia w kolejnych krokach) -->
+  <string name="placeholder_cycles">Tu pojawi się lista cykli, pasek „Teraz” i wspólna oś czasu.</string>
+  <string name="placeholder_phases">Tu pojawi się katalog faz.</string>
+  <string name="placeholder_settings">Tu pojawią się ustawienia kalendarza, osi czasu i uprawnień.</string>
+</resources>
