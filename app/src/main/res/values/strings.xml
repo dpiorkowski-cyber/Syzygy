@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <string name="app_name">Syzygy</string>
+
+  <!-- Nawigacja -->
+  <string name="tab_cycles">Cykle</string>
+  <string name="tab_phases">Fazy</string>
+  <string name="title_settings">Ustawienia</string>
+  <string name="action_back">Wstecz</string>
+
+  <!-- Wspólne akcje -->
+  <string name="action_save">Zapisz</string>
+  <string name="action_cancel">Anuluj</string>
+  <string name="action_delete">Usuń</string>
+  <string name="action_ok">OK</string>
+  <string name="action_move_up">Przesuń wyżej</string>
+  <string name="action_move_down">Przesuń niżej</string>
+  <string name="action_remove_segment">Usuń odcinek</string>
+
+  <!-- Czas trwania -->
+  <string name="unit_minutes">min</string>
+  <string name="unit_hours">godz.</string>
+  <string name="unit_days">dni</string>
+  <string name="duration_days">%1$d d</string>
+  <string name="duration_hours" tools:ignore="PluralsCandidate">%1$d godz.</string>
+  <string name="duration_minutes">%1$d min</string>
+  <string name="duration_zero">0 min</string>
+
+  <!-- Lista cykli (tymczasowa, pełny ekran główny w kroku 4) -->
+  <string name="cycles_empty">Nie masz jeszcze żadnego cyklu. Dodaj pierwszy przyciskiem +.</string>
+  <string name="cycles_add">Dodaj cykl</string>
+  <string name="cycle_summary">%1$s · %2$s</string>
+  <string name="cycle_summary_fixed">Co %1$s, od %2$s</string>
+  <string name="cycle_summary_week">Co tydzień, od poniedziałku</string>
+  <string name="cycle_summary_month">Co miesiąc, od 1. dnia</string>
+  <string name="cycle_summary_year">Co rok, od 1 stycznia</string>
+  <plurals name="cycle_segment_count">
+    <item quantity="one">%d odcinek</item>
+    <item quantity="few">%d odcinki</item>
+    <item quantity="many">%d odcinków</item>
+    <item quantity="other">%d odcinka</item>
+  </plurals>
+
+  <!-- Formularz cyklu -->
+  <string name="cycle_form_new">Nowy cykl</string>
+  <string name="cycle_form_edit">Edycja cyklu</string>
+  <string name="cycle_name">Nazwa</string>
+  <string name="cycle_time_type">Rodzaj cyklu</string>
+  <string name="time_type_fixed">Stała długość</string>
+  <string name="time_type_calendar">Kalendarzowy</string>
+  <string name="cycle_length">Długość cyklu</string>
+  <string name="cycle_start">Start</string>
+  <string name="cycle_start_time">Godzina startu</string>
+  <string name="calendar_unit">Okres</string>
+  <string name="calendar_unit_week">Tydzień</string>
+  <string name="calendar_unit_month">Miesiąc</string>
+  <string name="calendar_unit_year">Rok</string>
+  <string name="calendar_unit_hint_week">Każdy okres zaczyna się w poniedziałek o 0:00.</string>
+  <string name="calendar_unit_hint_month">Każdy okres zaczyna się 1. dnia miesiąca o 0:00.</string>
+  <string name="calendar_unit_hint_year">Każdy okres zaczyna się 1 stycznia o 0:00.</string>
+  <string name="segments">Odcinki</string>
+  <string name="segment_number">Odcinek %1$d</string>
+  <string name="segment_add">Dodaj odcinek</string>
+  <string name="segment_pick_phase">Wybierz fazę</string>
+  <string name="segment_duration">Czas trwania</string>
+  <string name="segment_all_day">Cały dzień</string>
+  <string name="segment_fills_rest">Wypełnia resztę</string>
+  <string name="segment_fills_rest_calendar">Wypełnia resztę okresu (zawsze ostatni odcinek)</string>
+  <string name="segment_rest_length">Reszta cyklu: %1$s</string>
+  <string name="preview">Podgląd osi</string>
+  <string name="preview_fixed">Pierwszy okres cyklu</string>
+  <string name="preview_calendar">Bieżący okres</string>
+  <string name="preview_unavailable">Podgląd pojawi się, gdy długość i start będą poprawne.</string>
+  <string name="range_from_to">%1$s - %2$s</string>
+
+  <!-- Błędy walidacji cyklu -->
+  <string name="error_blank_name">Podaj nazwę cyklu.</string>
+  <string name="error_no_segments">Dodaj co najmniej jeden odcinek.</string>
+  <string name="error_missing_start">Ustaw datę startu.</string>
+  <string name="error_invalid_length">Podaj długość cyklu większą od zera.</string>
+  <string name="error_missing_unit">Wybierz okres: tydzień, miesiąc albo rok.</string>
+  <string name="error_missing_phase">Odcinek %1$d: wybierz fazę.</string>
+  <string name="error_invalid_duration">Odcinek %1$d: podaj czas trwania większy od zera.</string>
+  <string name="error_multiple_fills_rest">Tylko jeden odcinek może wypełniać resztę.</string>
+  <string name="error_last_must_fill_rest">W cyklu kalendarzowym ostatni odcinek wypełnia resztę okresu.</string>
+  <string name="error_sum_mismatch">Odcinki trwają razem %1$s, a cykl %2$s. Popraw czasy albo zaznacz „Wypełnia resztę” przy jednym odcinku.</string>
+  <string name="error_segments_too_long">Odcinki trwają razem %1$s i nie zostawiają miejsca na odcinek, który wypełnia resztę (cykl trwa %2$s).</string>
+  <string name="error_too_long_week">Odcinki przed ostatnim trwają razem %1$s. W cyklu tygodniowym muszą być krótsze niż 7 dni, żeby został czas na ostatni odcinek.</string>
+  <string name="error_too_long_month">Odcinki przed ostatnim trwają razem %1$s. W cyklu miesięcznym muszą być krótsze niż 28 dni, żeby ostatni odcinek zmieścił się także w lutym.</string>
+  <string name="error_too_long_year">Odcinki przed ostatnim trwają razem %1$s. W cyklu rocznym muszą być krótsze niż 365 dni, żeby został czas na ostatni odcinek.</string>
+  <string name="error_all_day_not_whole_days">Odcinek %1$d: „Cały dzień” musi trwać pełne dni.</string>
+  <string name="error_all_day_not_at_midnight">Odcinek %1$d: „Cały dzień” musi zaczynać się o północy, więc odcinki przed nim muszą trwać pełne dni.</string>
+  <string name="error_all_day_needs_midnight_cycle">Cykl z odcinkami „Cały dzień” musi startować o północy i trwać pełne dni.</string>
+
+  <!-- Katalog faz -->
+  <string name="phases_empty">Katalog faz jest pusty. Dodaj pierwszą fazę przyciskiem +.</string>
+  <string name="phases_add">Dodaj fazę</string>
+  <plurals name="phase_usage">
+    <item quantity="one">Używana w %d odcinku</item>
+    <item quantity="few">Używana w %d odcinkach</item>
+    <item quantity="many">Używana w %d odcinkach</item>
+    <item quantity="other">Używana w %d odcinka</item>
+  </plurals>
+  <string name="phase_unused">Nieużywana</string>
+  <string name="phase_notify_summary_entry">wejście</string>
+  <string name="phase_notify_summary_overlap">nakładanie od %1$d</string>
+  <string name="phase_notify_summary">Powiadomienia: %1$s</string>
+  <string name="phase_new_inline">Nowa faza…</string>
+
+  <!-- Edytor fazy -->
+  <string name="phase_editor_new">Nowa faza</string>
+  <string name="phase_editor_edit">Edycja fazy</string>
+  <string name="phase_name">Nazwa</string>
+  <string name="phase_color">Kolor</string>
+  <string name="phase_icon">Ikona</string>
+  <string name="phase_notify_entry">Powiadamiaj o wejściu cyklu w tę fazę</string>
+  <string name="phase_notify_overlap">Powiadamiaj o nakładaniu się cykli w tej fazie</string>
+  <string name="phase_threshold">Próg nakładania</string>
+  <string name="phase_threshold_hint">Nakładanie liczy się, gdy co najmniej tyle cykli jest naraz w tej fazie.</string>
+  <plurals name="phase_threshold_value">
+    <item quantity="one">%d cykl naraz</item>
+    <item quantity="few">%d cykle naraz</item>
+    <item quantity="many">%d cykli naraz</item>
+    <item quantity="other">%d cyklu naraz</item>
+  </plurals>
+  <string name="phase_threshold_decrease">Zmniejsz próg</string>
+  <string name="phase_threshold_increase">Zwiększ próg</string>
+  <string name="phase_lead_time">Wyprzedzenie powiadomień</string>
+  <string name="phase_lead_time_hint">0 oznacza powiadomienie tylko w momencie zdarzenia.</string>
+  <string name="phase_error_blank_name">Podaj nazwę fazy.</string>
+  <string name="phase_error_duplicate_name">Faza o tej nazwie już istnieje.</string>
+  <string name="phase_error_threshold">Próg musi wynosić co najmniej 2.</string>
+  <string name="phase_error_lead_time">Podaj wyprzedzenie jako liczbę całkowitą, 0 lub więcej.</string>
+
+  <!-- Usuwanie fazy -->
+  <string name="phase_delete_title">Usunąć fazę „%1$s”?</string>
+  <string name="phase_delete_confirm">Faza nie jest używana w żadnym cyklu.</string>
+  <plurals name="phase_delete_replace">
+    <item quantity="one">Faza jest używana w %d odcinku. Wybierz fazę, która ją zastąpi.</item>
+    <item quantity="few">Faza jest używana w %d odcinkach. Wybierz fazę, która ją zastąpi.</item>
+    <item quantity="many">Faza jest używana w %d odcinkach. Wybierz fazę, która ją zastąpi.</item>
+    <item quantity="other">Faza jest używana w %d odcinka. Wybierz fazę, która ją zastąpi.</item>
+  </plurals>
+  <string name="phase_delete_no_candidates">Faza jest używana w cyklach, a nie ma innej fazy, która mogłaby ją zastąpić. Najpierw dodaj inną fazę.</string>
+  <string name="phase_delete_replace_and_delete">Zastąp i usuń</string>
+
+  <string name="duration_less_than_minute">&lt; 1 min</string>
+
+  <!-- Ekran główny -->
+  <string name="now_bar_title">Teraz</string>
+  <string name="now_bar_empty">Żadne cykle nie nakładają się teraz w tej samej fazie.</string>
+  <plurals name="now_bar_overlap">
+    <item quantity="one">%1$s · %2$d cykl</item>
+    <item quantity="few">%1$s · %2$d cykle</item>
+    <item quantity="many">%1$s · %2$d cykli</item>
+    <item quantity="other">%1$s · %2$d cyklu</item>
+  </plurals>
+  <string name="window_week">Tydzień</string>
+  <string name="window_month">Miesiąc</string>
+  <string name="window_year">Rok</string>
+  <string name="cycle_status_phase_until">%1$s · zmiana za %2$s: %3$s</string>
+  <string name="cycle_status_phase">%1$s</string>
+  <string name="cycle_status_not_started">Startuje za %1$s</string>
+  <string name="cycle_status_no_phase">Brak bieżącej fazy</string>
+  <string name="cycle_muted">Powiadomienia wyciszone</string>
+  <string name="action_reorder">Przeciągnij, żeby zmienić kolejność</string>
+  <plurals name="archived_section">
+    <item quantity="one">Zarchiwizowany (%d)</item>
+    <item quantity="few">Zarchiwizowane (%d)</item>
+    <item quantity="many">Zarchiwizowane (%d)</item>
+    <item quantity="other">Zarchiwizowane (%d)</item>
+  </plurals>
+
+  <!-- Szczegóły cyklu -->
+  <string name="action_edit">Edytuj</string>
+  <string name="action_more">Więcej</string>
+  <string name="action_mute">Wycisz powiadomienia</string>
+  <string name="action_unmute">Włącz powiadomienia</string>
+  <string name="action_archive">Archiwizuj</string>
+  <string name="action_restore">Przywróć z archiwum</string>
+  <string name="details_muted_banner">Powiadomienia tego cyklu są wyciszone. Cykl nie liczy się też do nakładań.</string>
+  <string name="details_archived_banner">Cykl jest w archiwum i nie pojawia się na liście ani w nakładaniach.</string>
+  <string name="details_now">Teraz</string>
+  <string name="details_current_until">do %1$s (za %2$s)</string>
+  <string name="details_starts">Startuje %1$s (za %2$s)</string>
+  <string name="details_period_current">Bieżący okres</string>
+  <string name="details_period_first">Pierwszy okres</string>
+  <string name="details_segments">Odcinki</string>
+  <string name="details_segment_rest">reszta okresu</string>
+  <string name="details_segment_all_day">%1$s · cały dzień</string>
+  <string name="details_upcoming">Najbliższe zmiany faz</string>
+  <string name="details_upcoming_none">Ten cykl ma tylko jedną fazę, więc nie zmienia faz.</string>
+  <string name="details_change_in">za %1$s</string>
+  <string name="details_not_found">Nie ma takiego cyklu.</string>
+
+  <!-- Zakładka Fazy: liczba cykli teraz -->
+  <plurals name="phase_cycles_now">
+    <item quantity="one">%d cykl teraz</item>
+    <item quantity="few">%d cykle teraz</item>
+    <item quantity="many">%d cykli teraz</item>
+    <item quantity="other">%d cyklu teraz</item>
+  </plurals>
+
+  <!-- Wyszukiwanie -->
+  <string name="title_search">Wyszukiwanie</string>
+  <string name="action_search">Szukaj fazy</string>
+  <string name="search_phase">Faza</string>
+  <string name="search_pick_phase">Wybierz fazę</string>
+  <string name="search_time_now">Teraz</string>
+  <string name="search_time_day">Dzień</string>
+  <string name="search_time_range">Zakres</string>
+  <string name="search_change_date">Zmień</string>
+  <string name="search_range_start">Od</string>
+  <string name="search_range_end">Do</string>
+  <string name="search_now_at">Teraz, %1$s</string>
+  <plurals name="search_result_count">
+    <item quantity="one">%d cykl w tej fazie</item>
+    <item quantity="few">%d cykle w tej fazie</item>
+    <item quantity="many">%d cykli w tej fazie</item>
+    <item quantity="other">%d cyklu w tej fazie</item>
+  </plurals>
+  <string name="search_empty">Żaden cykl nie jest w tej fazie w wybranym czasie.</string>
+  <string name="search_no_phases">Nie masz jeszcze żadnej fazy. Dodaj ją w zakładce Fazy.</string>
+  <string name="search_next_entry">Następne wejście: %1$s (za %2$s)</string>
+  <string name="search_no_next_entry">Brak kolejnego wejścia w tę fazę</string>
+  <string name="search_always">Cały czas w tej fazie (cykl ma tylko tę fazę)</string>
+  <string name="search_always_from">Cały czas w tej fazie od %1$s (cykl ma tylko tę fazę)</string>
+  <plurals name="search_more_intervals">
+    <item quantity="one">i jeszcze %d przedział</item>
+    <item quantity="few">i jeszcze %d przedziały</item>
+    <item quantity="many">i jeszcze %d przedziałów</item>
+    <item quantity="other">i jeszcze %d przedziału</item>
+  </plurals>
+  <string name="search_at">Moment z powiadomienia: %1$s</string>
+
+  <!-- Powiadomienia -->
+  <string name="channel_entry_name">Wejście w fazę</string>
+  <string name="channel_entry_description">Gdy cykl wchodzi w fazę z włączonym powiadomieniem</string>
+  <string name="channel_overlap_name">Nakładanie faz</string>
+  <string name="channel_overlap_description">Gdy kilka cykli jest naraz w tej samej fazie</string>
+  <string name="notify_entry_lead">Cykl %1$s wchodzi w fazę %2$s za %3$s</string>
+  <string name="notify_entry_now">Cykl %1$s wchodzi teraz w fazę %2$s</string>
+  <plurals name="notify_overlap_lead">
+    <item quantity="one">%1$s: %2$d cykl naraz od %3$s (%4$s)</item>
+    <item quantity="few">%1$s: %2$d cykle naraz od %3$s (%4$s)</item>
+    <item quantity="many">%1$s: %2$d cykli naraz od %3$s (%4$s)</item>
+    <item quantity="other">%1$s: %2$d cyklu naraz od %3$s (%4$s)</item>
+  </plurals>
+  <plurals name="notify_overlap_now">
+    <item quantity="one">%1$s: %2$d cykl naraz od teraz (%3$s)</item>
+    <item quantity="few">%1$s: %2$d cykle naraz od teraz (%3$s)</item>
+    <item quantity="many">%1$s: %2$d cykli naraz od teraz (%3$s)</item>
+    <item quantity="other">%1$s: %2$d cyklu naraz od teraz (%3$s)</item>
+  </plurals>
+  <plurals name="notify_overlap_join">
+    <item quantity="one">%1$s: już %2$d cykl naraz (%3$s)</item>
+    <item quantity="few">%1$s: już %2$d cykle naraz (%3$s)</item>
+    <item quantity="many">%1$s: już %2$d cykli naraz (%3$s)</item>
+    <item quantity="other">%1$s: już %2$d cyklu naraz (%3$s)</item>
+  </plurals>
+  <string name="notify_when_today">dziś</string>
+  <string name="notify_when_today_time">dziś %1$s</string>
+  <string name="notify_when_tomorrow">jutra</string>
+  <string name="notify_when_tomorrow_time">jutra %1$s</string>
+
+  <!-- Uprawnienia -->
+  <string name="perm_exact_title">Dokładne alarmy</string>
+  <string name="perm_exact_text">Masz odcinki godzinowe z powiadomieniami. Żeby powiadomienia przychodziły co do minuty, Android wymaga zgody na dokładne alarmy. Bez niej mogą się spóźniać.</string>
+  <string name="perm_open_settings">Otwórz ustawienia</string>
+  <string name="perm_not_now">Nie teraz</string>
+
+  <!-- Ustawienia -->
+  <string name="settings_section_timeline">Oś czasu</string>
+  <string name="settings_default_window">Domyślne okno na ekranie głównym</string>
+  <string name="settings_section_calendar">Kalendarz</string>
+  <string name="settings_calendar_export">Eksport do kalendarza „Syzygy”</string>
+  <string name="settings_calendar_on">Wystąpienia odcinków są w kalendarzu „Syzygy” na tym telefonie (bez synchronizacji z kontem Google).</string>
+  <string name="settings_calendar_off">Wyłączony. Po włączeniu aplikacja poprosi o dostęp do kalendarza.</string>
+  <string name="settings_calendar_denied">Bez dostępu do kalendarza eksport nie działa. Możesz go przyznać w ustawieniach aplikacji.</string>
+  <string name="settings_calendar_horizon">Horyzont eksportu</string>
+  <string name="settings_calendar_horizon_hint">Jak daleko do przodu wpisywać wydarzenia</string>
+  <string name="settings_horizon_less">Krótszy horyzont</string>
+  <string name="settings_horizon_more">Dłuższy horyzont</string>
+  <plurals name="settings_horizon_weeks">
+    <item quantity="one">%d tydzień</item>
+    <item quantity="few">%d tygodnie</item>
+    <item quantity="many">%d tygodni</item>
+    <item quantity="other">%d tygodnia</item>
+  </plurals>
+  <string name="settings_calendar_off_title">Wyłączyć eksport?</string>
+  <string name="settings_calendar_off_text">Kalendarz „Syzygy” zostanie usunięty z telefonu razem ze wszystkimi wydarzeniami.</string>
+  <string name="settings_calendar_off_confirm">Wyłącz i usuń</string>
+  <string name="settings_section_permissions">Uprawnienia</string>
+  <string name="settings_notifications">Powiadomienia</string>
+  <string name="settings_notifications_off">Wyłączone - powiadomienia się nie pojawią</string>
+  <string name="settings_exact">Dokładne alarmy</string>
+  <string name="settings_exact_off">Wyłączone - powiadomienia godzinowe mogą się spóźniać</string>
+  <string name="settings_granted">Włączone</string>
+  <string name="settings_allow">Zezwól</string>
+  <string name="settings_battery">Oszczędzanie baterii</string>
+  <string name="settings_battery_text">Na niektórych telefonach (np. Xiaomi, Samsung, Huawei) oszczędzanie baterii opóźnia albo gubi alarmy. Jeśli powiadomienia nie przychodzą, wyłącz optymalizację baterii dla Syzygy.</string>
+  <string name="settings_battery_open">Otwórz ustawienia baterii</string>
+</resources>

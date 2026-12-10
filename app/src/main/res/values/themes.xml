@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Motyw okna przed startem Compose. Właściwe kolory ustawia SyzygyTheme. -->
+  <style name="Theme.Syzygy" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
