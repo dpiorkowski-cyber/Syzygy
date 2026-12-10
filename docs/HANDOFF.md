@@ -1,13 +1,19 @@
 # HANDOFF
 
-branch: phase-7-calendar
-step: 7 - eksport do kalendarza (zrobione)
+branch: phase-8-backup
+step: 8 - eksport i import JSON, Auto Backup (zrobione; wszystkie 8 kroków gotowe)
 updated: 2026-12-10
 
 ## Stan
 
-- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-5-phases-search` -> `phase-6-notifications`.
-  Nic nie jest jeszcze zmergowane do `main`.
+- Gałęzie idą łańcuchem: `phase-1-skeleton` -> ... -> `phase-7-calendar` -> `phase-8-backup`.
+  Do `main` idzie jeden Pull Request z `phase-8-backup` (zawiera wszystkie kroki).
+- Krok 8: 139 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: eksport całości,
+  "dołącz" tego samego pliku (wszystko pominięte), konflikt nazw z wyborem "utwórz nową" (powstał "Szczyt (2)"),
+  eksport cyklu ze szczegółów, "zastąp wszystko" -> ponowny eksport bajt w bajt identyczny (kryterium ze SPEC.md),
+  plik z nowszej wersji -> komunikat. Auto Backup na lokalnym transporcie: `Success` (zawartości archiwum nie da się
+  podejrzeć bez roota; reguły pilnuje `AutoBackupRulesTest`).
+- Na emulatorze zostały pliki testowe w `Download/` i cykl "Sen kopia" usunięty przez "zastąp wszystko".
 - Krok 6: 119 testów, `assembleDebug` i `lintDebug` przechodzą. Na emulatorze sprawdzone: prośba o powiadomienia
   przy pierwszym włączeniu flagi fazy, dialog o dokładnych alarmach po pierwszym odcinku godzinowym, powiadomienie
   o wejściu w fazę punktualnie (alarm dokładny), dotknięcie otwiera szczegóły cyklu, alarmy wracają po restarcie
@@ -19,8 +25,27 @@ updated: 2026-12-10
 
 ## Następny krok
 
-Krok 8: eksport/import JSON (systemowy wybór pliku, tryby "zastąp wszystko" i "dołącz" z wyborem scal/nowa przy
-konflikcie nazw faz), eksport pojedynczego cyklu ze szczegółów, reguły Auto Backup (bez `calendar.db`).
+Wszystkie kroki z CLAUDE.md są zrobione. Zostaje: przegląd i scalenie PR do `main`, test na prawdziwym telefonie
+(APK dla testera), niesprawdzone na emulatorze: powiadomienie o nakładaniu i zmiana strefy/czasu.
+
+## Krok 8 - co jest gdzie (gałąź `phase-8-backup`)
+
+- `backup/BackupCodec`: JSON (`schemaVersion` 1, fazy, cykle z odcinkami, UUID). Odrzuca: nie-JSON, brak pól,
+  nieznane wartości, odcinki z nieistniejącą fazą, powtórzone id (`INVALID`) oraz plik z nowszej wersji
+  (`NEWER_VERSION`). Nazwy pól są stałe - zmiana wymaga nowej wersji schematu.
+- `backup/ImportPlanner`: "dołącz" - fazy po UUID; konflikt nazwy (inna faza, ta sama nazwa bez względu na wielkość
+  liter) -> scal (odcinki dostają istniejącą fazę) albo nowa (nazwa "X (2)"); cykle, które już są (ten sam UUID),
+  są pomijane, więc podwójny import nie dubluje; zajęte id odcinków dostają nowe UUID.
+- `data/repository/BackupRepository`: eksport, "zastąp wszystko" (najpierw cykle, potem fazy - klucz obcy),
+  "dołącz" (cykle na koniec listy), wszystko w transakcjach.
+- `backup/BackupService`: odczyt/zapis plików z systemowego wyboru (bez uprawnień do pamięci), limit 10 MB,
+  po imporcie `RescheduleWorker.runNow` (alarmy + kalendarz). Nazwa pliku z datą z `Clock`.
+- UI: `ui/settings/BackupSection` (Eksportuj / Importuj, okna: tryb -> konflikty -> wynik / błąd), w szczegółach
+  cyklu menu "Eksportuj do JSON" (plik z cyklem i tylko jego fazami) + snackbar.
+- Auto Backup: `res/xml/backup_rules.xml` (Android 8-11) i `data_extraction_rules.xml` (12+) wykluczają
+  `calendar.db` (z `-wal`, `-shm`, `-journal`); baza `syzygy.db` i DataStore są w kopii.
+- `CalendarSync.calendarExists` sprawdza teraz także konto "Syzygy"/LOCAL: po odtworzeniu ustawień na innym
+  telefonie zapisany numer kalendarza mógłby wskazywać cudzy kalendarz.
 
 ## Krok 7 - co jest gdzie (gałąź `phase-7-calendar`)
 
@@ -74,8 +99,7 @@ konflikcie nazw faz), eksport pojedynczego cyklu ze szczegółów, reguły Auto 
 - `ui/cycles/`: `TimelineWindows.kt` (okna: tydzień = 1 dzień wstecz + 7, miesiąc = 3 + 30, rok = 30 + 365),
   `CyclesViewModel` (wybór okna na ekranie nadpisuje domyślne z ustawień do końca życia ekranu), `CyclesScreen`.
 - `ui/details/`: `CycleDetailsViewModel` + `CycleDetailsScreen` (podsumowanie, banery, "Teraz" do końca fazy,
-  oś okresu, odcinki, 5 najbliższych zmian, menu: wycisz / archiwizuj).
-- Eksport pojedynczego cyklu do JSON (akcja ze `SPEC.md` w szczegółach) dojdzie w kroku 8.
+  oś okresu, odcinki, 5 najbliższych zmian, menu: wycisz / archiwizuj / eksport JSON z kroku 8).
 
 ## Krok 3 - co jest gdzie
 

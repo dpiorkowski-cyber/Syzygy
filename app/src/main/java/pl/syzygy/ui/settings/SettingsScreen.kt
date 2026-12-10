@@ -106,7 +106,7 @@ class SettingsViewModel @Inject constructor(
     }
 }
 
-/** Settings: default timeline window, calendar export, permission status. JSON comes in step 8. */
+/** Settings: default timeline window, calendar export, JSON backup, permission status. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -143,13 +143,15 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 )
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            BackupSection()
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             PermissionsSection()
         }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SettingsSectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
@@ -166,7 +168,7 @@ private fun TimelineSection(window: TimelineWindow, onPick: (TimelineWindow) -> 
         TimelineWindow.YEAR to R.string.window_year,
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(stringResource(R.string.settings_section_timeline))
+        SettingsSectionTitle(stringResource(R.string.settings_section_timeline))
         Text(
             stringResource(R.string.settings_default_window),
             style = MaterialTheme.typography.bodyMedium,
@@ -206,7 +208,7 @@ private fun CalendarSection(
     }
 
     Column {
-        SectionTitle(stringResource(R.string.settings_section_calendar))
+        SettingsSectionTitle(stringResource(R.string.settings_section_calendar))
         ListItem(
             supportingContent = {
                 Text(
@@ -286,7 +288,7 @@ private fun PermissionsSection() {
     val exactOn = remember(refresh) { Permissions.canScheduleExactAlarms(context) }
 
     Column {
-        SectionTitle(stringResource(R.string.settings_section_permissions))
+        SettingsSectionTitle(stringResource(R.string.settings_section_permissions))
         PermissionItem(
             title = stringResource(R.string.settings_notifications),
             granted = notificationsOn,

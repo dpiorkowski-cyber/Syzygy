@@ -1,11 +1,13 @@
 package pl.syzygy.ui.details
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import pl.syzygy.backup.BackupService
 import pl.syzygy.data.repository.CycleRepository
 import pl.syzygy.data.repository.PhaseRepository
 import pl.syzygy.domain.model.Cycle
@@ -24,6 +27,7 @@ import pl.syzygy.domain.time.CycleStatusCalculator
 import pl.syzygy.domain.time.TimeEngine
 import pl.syzygy.ui.common.minuteTicker
 import pl.syzygy.ui.navigation.CycleDetailsRoute
+import java.io.IOException
 import java.time.Clock
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -45,6 +49,7 @@ class CycleDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val cycleRepository: CycleRepository,
     phaseRepository: PhaseRepository,
+    private val backupService: BackupService,
     clock: Clock,
 ) : ViewModel() {
 
@@ -82,6 +87,28 @@ class CycleDetailsViewModel @Inject constructor(
     fun toggleArchived() {
         val cycle = state.value.cycle ?: return
         viewModelScope.launch { cycleRepository.setArchived(cycle.id, !cycle.archived) }
+    }
+
+    /** Result of the last JSON export to show once: true saved, false failed, null nothing to show. */
+    private val _exported = MutableStateFlow<Boolean?>(null)
+    val exported: StateFlow<Boolean?> = _exported
+
+    fun exportFileName(): String = backupService.cycleFileName(state.value.cycle?.name.orEmpty())
+
+    fun export(uri: Uri) {
+        viewModelScope.launch {
+            _exported.value = try {
+                backupService.exportCycle(cycleId, uri)
+            } catch (e: IOException) {
+                false
+            } catch (e: SecurityException) {
+                false
+            }
+        }
+    }
+
+    fun exportShown() {
+        _exported.value = null
     }
 
     private companion object {

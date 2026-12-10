@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Auto Backup for Android 8-11 (SPEC.md "Kopie i przenoszenie danych"): the Room database syzygy.db and the
+  DataStore settings are backed up. calendar.db holds CalendarEntry (ids of events in the phone's calendar),
+  which mean nothing on another phone, so it is left out; the calendar export is built again after a restore.
+  Files in noBackupFilesDir (the list of planned alarms) are never backed up.
+-->
+<full-backup-content>
+  <exclude domain="database" path="calendar.db" />
+  <exclude domain="database" path="calendar.db-wal" />
+  <exclude domain="database" path="calendar.db-shm" />
+  <exclude domain="database" path="calendar.db-journal" />
+</full-backup-content>

@@ -1,5 +1,7 @@
 package pl.syzygy.ui.details
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,9 +23,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,8 +69,22 @@ fun CycleDetailsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val cycle = state.cycle
     var menuOpen by remember { mutableStateOf(false) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let(viewModel::export)
+    }
+    val exported by viewModel.exported.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val savedText = stringResource(R.string.backup_cycle_exported)
+    val failedText = stringResource(R.string.backup_error_io)
+    LaunchedEffect(exported) {
+        val ok = exported ?: return@LaunchedEffect
+        // Clearing the flag first would restart this effect and cancel the snackbar.
+        snackbar.showSnackbar(if (ok) savedText else failedText)
+        viewModel.exportShown()
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(cycle?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -118,6 +137,14 @@ fun CycleDetailsScreen(
                                     onClick = {
                                         menuOpen = false
                                         viewModel.toggleArchived()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_export_cycle)) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.ic_download), null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        exportLauncher.launch(viewModel.exportFileName())
                                     },
                                 )
                             }

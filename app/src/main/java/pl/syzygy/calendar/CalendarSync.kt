@@ -148,11 +148,16 @@ class CalendarSync @Inject constructor(
         null,
     )?.use { if (it.moveToFirst()) it.getLong(0) else null }
 
+    /**
+     * Checks that [id] is still our own calendar. After Auto Backup restores the settings on another phone,
+     * the stored id may belong to a different calendar there (SPEC.md: the export is then built again).
+     */
     private fun calendarExists(id: Long): Boolean = resolver.query(
-        ContentUris.withAppendedId(CalendarContract.Calendars.CONTENT_URI, id),
+        CalendarContract.Calendars.CONTENT_URI,
         arrayOf(CalendarContract.Calendars._ID),
-        null,
-        null,
+        "${CalendarContract.Calendars._ID} = ? AND ${CalendarContract.Calendars.ACCOUNT_NAME} = ? AND " +
+            "${CalendarContract.Calendars.ACCOUNT_TYPE} = ?",
+        arrayOf(id.toString(), ACCOUNT_NAME, CalendarContract.ACCOUNT_TYPE_LOCAL),
         null,
     )?.use { it.count > 0 } ?: false
 
