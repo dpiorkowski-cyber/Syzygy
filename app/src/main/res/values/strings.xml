@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pl">
   <string name="app_name">Syzygy</string>
 
   <!-- Nawigacja -->
@@ -300,4 +300,53 @@
   <string name="settings_battery">Oszczędzanie baterii</string>
   <string name="settings_battery_text">Na niektórych telefonach (np. Xiaomi, Samsung, Huawei) oszczędzanie baterii opóźnia albo gubi alarmy. Jeśli powiadomienia nie przychodzą, wyłącz optymalizację baterii dla Syzygy.</string>
   <string name="settings_battery_open">Otwórz ustawienia baterii</string>
+
+  <!-- Kopia danych (JSON) -->
+  <string name="settings_section_backup">Kopia danych</string>
+  <string name="backup_title">Plik JSON</string>
+  <string name="backup_hint">Fazy i cykle w jednym pliku, np. do przeniesienia na inny telefon. Miejsce zapisu wybierasz sam.</string>
+  <string name="backup_export">Eksportuj</string>
+  <string name="backup_import">Importuj</string>
+  <string name="backup_exported">Kopia zapisana.</string>
+  <string name="backup_error_invalid">Ten plik nie jest kopią Syzygy albo jest uszkodzony.</string>
+  <string name="backup_error_newer">Ten plik pochodzi z nowszej wersji Syzygy. Zaktualizuj aplikację i spróbuj ponownie.</string>
+  <string name="backup_error_io">Nie udało się odczytać ani zapisać pliku.</string>
+  <string name="backup_mode_title">Jak zaimportować?</string>
+  <string name="backup_file_contains">Plik zawiera: %1$s, %2$s.</string>
+  <string name="backup_mode_append">Dołącz</string>
+  <string name="backup_mode_append_hint">Dodaj do tego, co już masz. Cykle, które już są, zostaną pominięte.</string>
+  <string name="backup_mode_replace">Zastąp wszystko</string>
+  <string name="backup_mode_replace_hint">Usuń obecne fazy i cykle, wczytaj te z pliku.</string>
+  <string name="backup_mode_replace_confirm">Zastąp</string>
+  <string name="backup_conflicts_title">Fazy o tej samej nazwie</string>
+  <string name="backup_conflicts_text">Te fazy z pliku mają nazwę, którą już masz. Wybierz, co z nimi zrobić.</string>
+  <string name="backup_conflict_merge">Scal z moją fazą</string>
+  <string name="backup_conflict_new">Utwórz nową fazę</string>
+  <string name="backup_imported">Zaimportowano: %1$s.</string>
+  <plurals name="backup_cycles">
+    <item quantity="one">%d cykl</item>
+    <item quantity="few">%d cykle</item>
+    <item quantity="many">%d cykli</item>
+    <item quantity="other">%d cyklu</item>
+  </plurals>
+  <plurals name="backup_phases">
+    <item quantity="one">%d faza</item>
+    <item quantity="few">%d fazy</item>
+    <item quantity="many">%d faz</item>
+    <item quantity="other">%d fazy</item>
+  </plurals>
+  <plurals name="backup_imported_phases">
+    <item quantity="one">%d nowa faza</item>
+    <item quantity="few">%d nowe fazy</item>
+    <item quantity="many">%d nowych faz</item>
+    <item quantity="other">%d nowej fazy</item>
+  </plurals>
+  <plurals name="backup_skipped_cycles">
+    <item quantity="one">%d cykl pominięty, bo już jest</item>
+    <item quantity="few">%d cykle pominięte, bo już są</item>
+    <item quantity="many">%d cykli pominiętych, bo już są</item>
+    <item quantity="other">%d cyklu pominiętego, bo już są</item>
+  </plurals>
+  <string name="action_export_cycle">Eksportuj do JSON</string>
+  <string name="backup_cycle_exported">Cykl zapisany do pliku.</string>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup and device transfer for Android 12+: the same rules as backup_rules.xml. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="database" path="calendar.db" />
+    <exclude domain="database" path="calendar.db-wal" />
+    <exclude domain="database" path="calendar.db-shm" />
+    <exclude domain="database" path="calendar.db-journal" />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="database" path="calendar.db" />
+    <exclude domain="database" path="calendar.db-wal" />
+    <exclude domain="database" path="calendar.db-shm" />
+    <exclude domain="database" path="calendar.db-journal" />
+  </device-transfer>
+</data-extraction-rules>
