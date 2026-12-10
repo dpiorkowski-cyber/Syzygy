@@ -42,6 +42,13 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.all {
+            // Unusual default zone (UTC+14): a test that silently depends on the computer's zone fails here.
+            it.systemProperty("user.timezone", "Pacific/Kiritimati")
+        }
+    }
 }
 
 room {
